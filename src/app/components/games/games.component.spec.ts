@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { GamesComponent } from './games.component';
 
 describe('GamesComponent', () => {
@@ -10,7 +10,7 @@ describe('GamesComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [GamesComponent],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideHttpClient(withXhr()), provideHttpClientTesting()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(GamesComponent);

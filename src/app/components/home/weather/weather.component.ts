@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 
 import { addHours } from 'date-fns';
@@ -8,6 +8,7 @@ import { addHours } from 'date-fns';
   standalone: true,
   templateUrl: './weather.component.html',
   imports: [],
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./weather.component.scss'],
 })
 export class WeatherComponent implements OnInit {

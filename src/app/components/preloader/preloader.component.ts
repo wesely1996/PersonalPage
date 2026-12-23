@@ -1,10 +1,11 @@
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'app-preloader',
   standalone: true,
   imports: [],
   templateUrl: './preloader.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './preloader.component.scss',
 })
 export class PreloaderComponent implements OnInit {

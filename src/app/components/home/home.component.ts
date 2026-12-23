@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { WeatherComponent } from './weather/weather.component';
 import { ShortcutButtonComponent } from '../shortcut-button/shortcut-button.component';
 import { CodexShortcutComponent } from './codex-shortcut/codex-shortcut.component';
@@ -16,6 +16,7 @@ import { HackerRunGameComponent } from './hacker-run-game/hacker-run-game.compon
     HackerRunGameComponent,
   ],
   templateUrl: './home.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './home.component.scss',
 })
 export class HomeComponent {}

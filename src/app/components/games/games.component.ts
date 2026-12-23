@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { MediaShelfComponent } from '../common/media-shelf/media-shelf.component';
 
 const GAME_GENRE_COLORS: Record<string, string> = {
@@ -20,6 +20,7 @@ const GAME_GENRE_COLORS: Record<string, string> = {
   standalone: true,
   imports: [MediaShelfComponent],
   templateUrl: './games.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./games.component.scss'],
 })
 export class GamesComponent {

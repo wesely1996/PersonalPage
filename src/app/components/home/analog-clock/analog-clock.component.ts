@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
 
 @Component({
@@ -6,6 +6,7 @@ import { Component, OnInit } from '@angular/core';
   standalone: true,
   imports: [],
   templateUrl: './analog-clock.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./analog-clock.component.scss'],
 })
 export class AnalogClockComponent implements OnInit {

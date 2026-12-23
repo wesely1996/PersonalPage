@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnInit, QueryList, ViewChildren } from '@angular/core';
+import { Component, ElementRef, OnInit, QueryList, ViewChildren, ChangeDetectionStrategy } from '@angular/core';
 import { TerminalDialogComponent } from '../terminal-dialog/terminal-dialog.component';
 import { StudyService, StudyTopic } from '../../services/study/study.service';
 
@@ -29,6 +29,7 @@ export function groupByTrack(topics: readonly StudyTopic[]): StudyTrack[] {
   standalone: true,
   imports: [TerminalDialogComponent],
   templateUrl: './study.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './study.component.scss',
 })
 export class StudyComponent implements OnInit {

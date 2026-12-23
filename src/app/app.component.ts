@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { PreloaderComponent } from './components/preloader/preloader.component';
 
@@ -20,6 +20,7 @@ import { CodexCacheService } from './services/codex-cache/codex-cache.service';
     SkipPreloadComponent
 ],
   templateUrl: './app.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './app.component.scss',
 })
 export class AppComponent implements OnInit {

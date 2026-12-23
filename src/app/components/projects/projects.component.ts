@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ProjectSelectionButtonComponent } from './project-selection-button/project-selection-button.component';
 import { TerminalDialogComponent } from '../terminal-dialog/terminal-dialog.component';
 
@@ -12,6 +12,7 @@ import { ProjectsCacheService, Project } from '../../services/projects-cache/pro
     TerminalDialogComponent
 ],
   templateUrl: './projects.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './projects.component.scss',
 })
 export class ProjectsComponent {

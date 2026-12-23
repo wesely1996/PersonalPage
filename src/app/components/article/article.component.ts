@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges } from '@angular/core';
+import { Component, Input, OnChanges, ChangeDetectionStrategy } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { marked } from 'marked';
@@ -7,6 +7,7 @@ import { marked } from 'marked';
   selector: 'app-article',
   standalone: true,
   templateUrl: './article.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./article.component.scss'],
 })
 export class ArticleComponent implements OnChanges {

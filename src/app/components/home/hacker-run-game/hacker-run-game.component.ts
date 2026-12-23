@@ -8,6 +8,7 @@ import {
   AfterViewInit,
   Component,
   Inject,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { Subscription } from 'rxjs';
 import {
@@ -22,6 +23,7 @@ import { ScreenSizeService } from '../../../services/screen-size/screen-size.ser
   standalone: true,
   imports: [],
   templateUrl: './hacker-run-game.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./hacker-run-game.component.scss'],
 })
 export class HackerRunGameComponent

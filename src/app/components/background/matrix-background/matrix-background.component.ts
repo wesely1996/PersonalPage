@@ -4,12 +4,14 @@ import {
   OnInit,
   ViewChild,
   HostListener,
+  ChangeDetectionStrategy
 } from '@angular/core';
 
 @Component({
   selector: 'app-matrix-background',
   standalone: true,
   templateUrl: './matrix-background.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./matrix-background.component.scss'],
 })
 export class MatrixBackgroundComponent implements OnInit {

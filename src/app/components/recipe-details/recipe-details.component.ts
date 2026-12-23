@@ -1,5 +1,5 @@
 
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { parseDelimitedList } from '../../helpers/parse-delimited-list';
 
 type Ingredient = { name: string; quantity: string };
@@ -9,6 +9,7 @@ type Ingredient = { name: string; quantity: string };
   standalone: true,
   imports: [],
   templateUrl: './recipe-details.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './recipe-details.component.scss',
 })
 export class RecipeDetailsComponent {

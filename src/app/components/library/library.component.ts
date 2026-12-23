@@ -1,5 +1,5 @@
 
-import { Component, ElementRef, HostListener, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, HostListener, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 
 type BookStatus = {
@@ -54,6 +54,7 @@ const SCROLLBAR_WIDTH_PX = 17;
   standalone: true,
   imports: [],
   templateUrl: './library.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./library.component.scss'],
 })
 export class LibraryComponent implements OnInit {

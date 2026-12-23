@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { PdfViewerComponent } from '../pdf-viewer/pdf-viewer.component';
 import { environment } from '../../../environments/environment';
 
@@ -7,6 +7,7 @@ import { environment } from '../../../environments/environment';
   standalone: true,
   templateUrl: './codex.component.html',
   styleUrl: './codex.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [PdfViewerComponent],
 })
 export class CodexComponent implements OnInit {

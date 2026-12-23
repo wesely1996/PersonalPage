@@ -1,10 +1,11 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'app-project-selection-button',
   standalone: true,
   imports: [],
   templateUrl: './project-selection-button.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './project-selection-button.component.scss',
 })
 export class ProjectSelectionButtonComponent {

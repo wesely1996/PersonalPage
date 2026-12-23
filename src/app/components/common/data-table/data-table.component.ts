@@ -1,5 +1,5 @@
 
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { GoogleSheetsService } from '../../../services/google-sheets/google-sheets-service.service';
 import { SearchInputComponent } from '../search-input/search-input.component';
 
@@ -11,6 +11,7 @@ type SortDirection = 'asc' | 'desc' | null;
   standalone: true,
   imports: [SearchInputComponent],
   templateUrl: './data-table.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './data-table.component.scss',
 })
 export class DataTableComponent {

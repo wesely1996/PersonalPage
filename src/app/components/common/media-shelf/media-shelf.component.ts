@@ -1,5 +1,5 @@
 
-import { Component, ElementRef, HostListener, Input, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, HostListener, Input, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 
 export type MediaKind = 'movie' | 'tv' | 'game';
@@ -39,6 +39,7 @@ const SCROLLBAR_WIDTH_PX = 17;
   standalone: true,
   imports: [],
   templateUrl: './media-shelf.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./media-shelf.component.scss'],
 })
 export class MediaShelfComponent implements OnInit {

@@ -1,5 +1,5 @@
 
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { GoogleSheetsService } from '../../services/google-sheets/google-sheets-service.service';
 import { SearchInputComponent } from '../common/search-input/search-input.component';
 import { TerminalDialogComponent } from '../terminal-dialog/terminal-dialog.component';
@@ -23,6 +23,7 @@ type SortDirection = 'asc' | 'desc' | null;
   standalone: true,
   imports: [SearchInputComponent, TerminalDialogComponent],
   templateUrl: './cookbook.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './cookbook.component.scss',
 })
 export class CookbookComponent {

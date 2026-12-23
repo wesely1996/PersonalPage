@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 
 import { Router } from '@angular/router';
 
@@ -7,6 +7,7 @@ import { Router } from '@angular/router';
   standalone: true,
   imports: [],
   templateUrl: './shortcut-button.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./shortcut-button.component.scss'],
 })
 export class ShortcutButtonComponent {

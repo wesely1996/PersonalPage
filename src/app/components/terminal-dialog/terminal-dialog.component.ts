@@ -6,6 +6,7 @@ import {
   ViewChild,
   AfterViewInit,
   EventEmitter,
+  ChangeDetectionStrategy
 } from '@angular/core';
 
 import { WebBrowserComponent } from '../web-browser/web-browser.component';
@@ -25,6 +26,7 @@ import { StudyArticleComponent } from '../study/study-article/study-article.comp
     StudyArticleComponent
 ],
   templateUrl: './terminal-dialog.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./terminal-dialog.component.scss'],
 })
 export class TerminalDialogComponent implements AfterViewInit {

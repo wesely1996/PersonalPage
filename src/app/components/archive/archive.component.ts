@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ArchiveSelectionButtonComponent } from './archive-selection-button/archive-selection-button.component';
 import { RouterLink } from '@angular/router';
 
@@ -7,6 +7,7 @@ import { RouterLink } from '@angular/router';
   standalone: true,
   imports: [ArchiveSelectionButtonComponent, RouterLink],
   templateUrl: './archive.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './archive.component.scss',
 })
 export class ArchiveComponent {

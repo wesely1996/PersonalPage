@@ -7,6 +7,7 @@ import {
   SimpleChanges,
   ViewChild,
   ViewEncapsulation,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { Subscription } from 'rxjs';
@@ -26,6 +27,7 @@ const ACTIVE_OFFSET_PX = 96;
   styleUrl: './study-article.component.scss',
   // Rendered markdown is injected via innerHTML, so styles must not be
   // emulated-scoped; every rule is namespaced under .study-reader instead.
+  changeDetection: ChangeDetectionStrategy.Eager,
   encapsulation: ViewEncapsulation.None,
 })
 export class StudyArticleComponent implements OnChanges, OnDestroy {
