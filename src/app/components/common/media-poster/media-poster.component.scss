@@ -1,0 +1,66 @@
+@use "styles/theme.scss" as variables;
+
+// Lettering is sized against the poster itself, so it scales as one picture.
+:host {
+  display: block;
+  container-type: inline-size;
+}
+
+.sheet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  text-align: center;
+}
+
+svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+// Fades the artwork out behind the words, so they stay readable.
+.lettering {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2.5cqw;
+  padding: 7cqw 6cqw 16cqw;
+  background: linear-gradient(var(--sheet) 65%, transparent);
+}
+
+.title-bottom .lettering {
+  margin-top: auto;
+  padding: 16cqw 6cqw 7cqw;
+  background: linear-gradient(transparent, var(--sheet) 35%);
+}
+
+.title {
+  font-weight: variables.$font-weight-bold;
+  line-height: 1;
+  text-wrap: balance;
+}
+
+.credit {
+  font-family: variables.$font-terminal;
+  font-size: max(5.5cqw, 0.5rem);
+  line-height: 1.2;
+  opacity: 0.85;
+}
+
+.display .title {
+  font-family: variables.$font-display;
+  font-weight: 400;
+  scale: 1 1.15;
+}
+
+.serif .title {
+  font-family: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+}
+
+.sans .title {
+  font-family: "Franklin Gothic Medium", "Arial Narrow", Arial, sans-serif;
+}

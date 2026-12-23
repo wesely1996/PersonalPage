@@ -1,0 +1,115 @@
+@use "styles/theme.scss" as variables;
+
+:host {
+  display: block;
+  min-height: 100%;
+  background: variables.$color-background;
+}
+
+.gallery {
+  --gutter: clamp(1rem, 4vw, 4rem);
+  padding-bottom: 2.5rem;
+}
+
+.featured {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-height: min(30rem, 62vh);
+  overflow: hidden;
+  border-bottom: 1px solid variables.$color-dim;
+  background: linear-gradient(90deg, #000 30%, #041207);
+}
+
+// The poster bleeds in from the right and fades towards the text.
+.backdrop {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: min(58%, 46rem);
+  translate: 0 -50%;
+  mask-image: linear-gradient(90deg, transparent 15%, #000 60%);
+}
+
+.pitch {
+  position: relative;
+  max-width: min(34rem, 56%);
+  padding: 2rem 0 2rem var(--gutter);
+
+  h2 {
+    margin: 0;
+    color: variables.$color-primary;
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
+    line-height: 0.95;
+    text-shadow: 0 0 1rem #000;
+  }
+
+  button {
+    min-height: 2.75rem;
+    padding: 0 1.5rem;
+    border: 0;
+    background: variables.$color-primary;
+    color: #000;
+    font-family: variables.$font-display;
+    font-size: 1.5rem;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      background: variables.$color-ink;
+    }
+  }
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  margin: 0.75rem 0 0;
+  color: variables.$color-muted;
+}
+
+.stars {
+  margin: 0.4rem 0;
+  color: rgba(0, 255, 0, 0.2);
+  font-size: 1.3rem;
+
+  .filled {
+    color: variables.$color-primary;
+  }
+}
+
+.synopsis {
+  margin: 0 0 1.25rem;
+  line-height: 1.6;
+}
+
+.state {
+  padding: 2rem 1rem;
+  color: variables.$color-error-red;
+  text-align: center;
+}
+
+// Upright phones: artwork on top, text over its faded lower half.
+@media (max-width: variables.$breakpoint-compact) and (orientation: portrait) {
+  .featured {
+    align-items: end;
+    min-height: 0;
+    padding-top: 52vw;
+  }
+
+  .backdrop {
+    top: 0;
+    right: auto;
+    left: 50%;
+    width: 62vw;
+    translate: -50% 0;
+    mask-image: linear-gradient(#000 45%, transparent 85%);
+  }
+
+  .pitch {
+    max-width: none;
+    padding: 1rem var(--gutter) 1.5rem;
+    background: linear-gradient(transparent, #000 4rem);
+  }
+}

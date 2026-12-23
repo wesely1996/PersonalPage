@@ -1,90 +1,84 @@
-<div class="library" [class.body-lock]="selectedBook">
-  <!-- Intro overlay: glitch -> black -> CRT power-on -->
-  @if (introPhase !== 'ready') {
-    <div
-      class="intro-overlay"
-      [class.phase-glitch]="introPhase === 'glitch'"
-      [class.phase-black]="introPhase === 'black'"
-      [class.phase-crt]="introPhase === 'crt'"
-      >
-      @if (introPhase === 'glitch') {
-        <div class="glitch-text">LIBRARY</div>
-      }
-      @if (introPhase === 'crt') {
-        <div class="crt-mask crt-mask-top"></div>
-        <div class="crt-mask crt-mask-bottom"></div>
-        <div class="crt-line"></div>
-        <div class="scanlines"></div>
-      }
-    </div>
+<app-crt-intro word="LIBRARY" />
+
+<app-loading-gate label="library" [pending]="loading()">
+<section class="shelf-page">
+  <h1 class="visually-hidden">Library</h1>
+  @if (loadFailed()) {
+  <p class="state">The library could not be loaded. Reload the page to try again.</p>
   }
-
-  <!-- Scene -->
-  <div class="library-scene">
-    <div class="shelf-scroll" #shelfScroll>
-      @for (shelf of shelves; track shelf) {
-        <div class="shelf-row">
-          <div class="shelf">
-            <div class="shelf-plank"></div>
-            <div class="shelf-books">
-              @for (book of shelf; track book) {
-                <div
-                  class="book-spine"
-                  [style.background-color]="spineColor(book.genre)"
-                  [style.width.rem]="spineWidth(book.title)"
-                  (click)="openBook(book)"
-                  >
-                  <span class="spine-title">{{ book.title }}</span>
-                  <span class="spine-author">{{ book.author }}</span>
-                </div>
+  <div class="shelf-scroll" #shelfScroll>
+    @for (shelf of shelves(); track $index) {
+    <div class="shelf-row">
+      <div class="shelf">
+        <div class="shelf-plank"></div>
+        <div class="shelf-items">
+          @for (item of shelf; track item.book.title) {
+          <button
+            type="button"
+            [class]="'book-spine ' + item.spine.binding"
+            [class.upright]="item.spine.upright"
+            [class.author-first]="item.spine.authorFirst"
+            [style.width.rem]="item.spine.width"
+            [style.height.rem]="item.spine.height"
+            [style.--cover]="item.spine.cover"
+            [style.--ink]="item.spine.ink"
+            [style.--accent]="item.spine.accent"
+            [attr.aria-label]="item.book.title + ' by ' + item.book.author"
+            (click)="openBook(item.book)"
+          >
+            <span class="spine-title" [style.font-size.rem]="item.spine.titleSize">
+              @for (line of item.spine.titleLines; track $index) {
+              <span>{{ line }}</span>
               }
-            </div>
-          </div>
-        </div>
-      }
-    </div>
-  </div>
-
-  <!-- Open book overlay -->
-  @if (selectedBook) {
-    <div class="book-backdrop" (click)="closeBook()">
-      <div class="open-book" (click)="$event.stopPropagation()">
-        <div class="page page-left">
-          <h2>{{ selectedBook.title }}</h2>
-          <p class="author">by {{ selectedBook.author }}</p>
-          <p class="meta">Genre: {{ selectedBook.genre }}</p>
-          @if (selectedBook.year) {
-            <p class="meta">Year: {{ selectedBook.year }}</p>
-          }
-          <div class="stars">
-            @for (filled of stars(selectedBook.score); track filled) {
-              <span [class.filled]="filled">&#9733;</span>
-            }
-          </div>
-          @if (selectedBook.status) {
-            <p class="meta">
-              Status: {{ selectedBook.status.type }}
-              @if (selectedBook.status.current_chapter) {
-                ({{ selectedBook.status.current_chapter }})
-              }
-              @if (selectedBook.status.last_chapter_read) {
-                ({{ selectedBook.status.last_chapter_read }})
-              }
-            </p>
-          }
-        </div>
-        <div class="page page-right">
-          @if (selectedBook.synopsis) {
-            <p class="synopsis">{{ selectedBook.synopsis }}</p>
-          }
-          @if (selectedBook.quote) {
-            <p class="quote">&ldquo;{{ selectedBook.quote }}&rdquo;</p>
-          }
-          @if (selectedBook.link) {
-            <a class="link" [href]="selectedBook.link" target="_blank" rel="noopener">More info</a>
+            </span>
+            <span class="spine-author" [style.font-size.rem]="item.spine.authorSize">{{
+              item.spine.author
+            }}</span>
+          </button>
           }
         </div>
       </div>
     </div>
-  }
-</div>
+    }
+  </div>
+</section>
+</app-loading-gate>
+
+@if (selectedBook(); as book) {
+<dialog appModal class="overlay" [attr.aria-label]="book.title" (dismissed)="closeBook()">
+  <div class="open-book">
+    <button type="button" class="overlay-close" aria-label="Close" (click)="closeBook()">
+      [x]
+    </button>
+    <div class="page-left leaf">
+      <h2>{{ book.title }}</h2>
+      <p class="author">by {{ book.author }}</p>
+      <p class="meta">Genre: {{ book.genre }}</p>
+      @if (book.year) {
+      <p class="meta">Year: {{ book.year }}</p>
+      }
+      <div class="stars" role="img" [attr.aria-label]="book.score + ' out of 5 stars'">
+        @for (filled of stars(book.score); track $index) {
+        <span [class.filled]="filled">&#9733;</span>
+        }
+      </div>
+      @if (book.status; as status) {
+      <p class="meta">
+        Status: {{ status.type }}
+        @if (status.current_chapter) { ({{ status.current_chapter }}) }
+        @if (status.last_chapter_read) { ({{ status.last_chapter_read }}) }
+      </p>
+      }
+    </div>
+    <div class="page-right leaf">
+      @if (book.synopsis) {
+      <p class="synopsis">{{ book.synopsis }}</p>
+      } @if (book.quote) {
+      <p class="quote">&ldquo;{{ book.quote }}&rdquo;</p>
+      } @if (book.link) {
+      <a class="link" [href]="book.link" target="_blank" rel="noopener">More info</a>
+      }
+    </div>
+  </div>
+</dialog>
+}

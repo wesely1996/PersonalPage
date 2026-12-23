@@ -1,0 +1,134 @@
+@use "styles/theme.scss" as variables;
+
+// Shared scene for the library and the media shelves.
+
+@mixin scene {
+  .shelf-page {
+    min-height: 100%;
+    background: variables.$color-background;
+  }
+
+  .shelf-scroll {
+    padding: 1.5rem clamp(0.5rem, 4vw, 5rem) 3rem;
+  }
+
+  // One bay of a dark steel bookcase. Bays stack without a gap, so the sides
+  // run on from shelf to shelf.
+  .shelf {
+    --side: 0.75rem;
+    --board: 1rem; // Front edge of the shelf board
+    --ledge: 0.6rem; // Its top, seen slightly from above
+
+    position: relative;
+    padding: 1.75rem 1.25rem 0;
+    background: linear-gradient(rgba(0, 0, 0, 0.75), transparent 2.5rem),
+      radial-gradient(
+        ellipse 65% 75% at 50% 0,
+        rgba(0, 255, 0, 0.13),
+        transparent
+      ),
+      repeating-linear-gradient(
+        90deg,
+        rgba(0, 0, 0, 0.55) 0 1px,
+        transparent 1px 7rem
+      ),
+      linear-gradient(#0a100c, #060907);
+
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      inset-block: 0;
+      z-index: 1;
+      width: var(--side);
+      background: linear-gradient(90deg, #0b120d, #26352a 45%, #0a0f0b);
+    }
+
+    &::before {
+      left: 0;
+      box-shadow: 0.4rem 0 0.8rem rgba(0, 0, 0, 0.8);
+    }
+
+    &::after {
+      right: 0;
+      box-shadow: -0.4rem 0 0.8rem rgba(0, 0, 0, 0.8);
+    }
+  }
+
+  // Cornice along the top of the case.
+  .shelf-row:first-child .shelf {
+    border-top: 0.75rem solid #1a251d;
+  }
+
+  .shelf-items {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 13.5rem;
+    // Items stand part-way back on the ledge.
+    padding-bottom: calc(var(--board) + var(--ledge) * 0.4);
+  }
+
+  .shelf-plank {
+    position: absolute;
+    inset: auto 0 0;
+    height: calc(var(--board) + var(--ledge));
+    background: linear-gradient(#0c130e, #1d2a21) top / 100% var(--ledge)
+        no-repeat,
+      linear-gradient(#35483a 0 1px, #1f2c23 2px, #141d17 70%, #0b110d) bottom /
+        100% var(--board) no-repeat;
+    // Light strip under the front edge, shining into the bay below.
+    border-bottom: 2px solid variables.$color-primary;
+    box-shadow: 0 2px 6px rgba(0, 255, 0, 0.7), 0 10px 28px rgba(0, 255, 0, 0.28);
+    z-index: 2;
+  }
+
+  .state {
+    margin: 0;
+    padding: 2rem 1rem;
+    color: variables.$color-error-red;
+    text-align: center;
+  }
+}
+
+// Native dialog that only supplies the overlay; the book or tablet inside
+// draws its own surface.
+@mixin overlay {
+  .overlay {
+    max-width: none;
+    max-height: none;
+    margin: auto;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    background: none;
+
+    &::backdrop {
+      background: rgba(0, 0, 0, 0.8);
+    }
+  }
+
+  .overlay-close {
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: 3;
+    min-width: 3rem;
+    min-height: 2.75rem;
+    border: 0;
+    background: variables.$color-background;
+    color: variables.$color-primary;
+    font-family: variables.$font-display;
+    font-size: 1.5rem;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      background: variables.$color-primary;
+      color: #000;
+    }
+  }
+}

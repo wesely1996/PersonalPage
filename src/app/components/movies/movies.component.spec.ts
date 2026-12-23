@@ -1,35 +1,32 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
-import { provideHttpClient, withXhr } from '@angular/common/http';
+import { provideHttpClient } from '@angular/common/http';
+import {
+  HttpTestingController,
+  provideHttpClientTesting,
+} from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+
 import { MoviesComponent } from './movies.component';
 
 describe('MoviesComponent', () => {
-  let component: MoviesComponent;
-  let fixture: ComponentFixture<MoviesComponent>;
-
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [MoviesComponent],
-      providers: [provideHttpClient(withXhr()), provideHttpClientTesting()],
-    }).compileComponents();
-
-    fixture = TestBed.createComponent(MoviesComponent);
-    component = fixture.componentInstance;
+  it('shows a cover for every entry in its list', () => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    const fixture = TestBed.createComponent(MoviesComponent);
     fixture.detectChanges();
-  });
-
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
-
-  it('should expose a genre color map', () => {
-    expect(component.genreColors).toBeTruthy();
-    expect(typeof component.genreColors).toBe('object');
-  });
-
-  it('should include expected movie genres in the color map', () => {
-    expect(component.genreColors['Drama']).toBeDefined();
-    expect(component.genreColors['Action']).toBeDefined();
-    expect(component.genreColors['Sci-Fi']).toBeDefined();
+    TestBed.inject(HttpTestingController)
+      .expectOne('json/movies.json')
+      .flush([
+        { title: 'One', genre: 'Drama', score: 4 },
+        { title: 'Two', genre: 'Drama', score: 3 },
+      ]);
+    fixture.detectChanges();
+    const covers: HTMLElement[] = Array.from(
+      fixture.nativeElement.querySelectorAll('.poster')
+    );
+    expect(covers.map((cover) => cover.getAttribute('aria-label'))).toEqual([
+      'One',
+      'Two',
+    ]);
   });
 });

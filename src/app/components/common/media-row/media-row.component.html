@@ -1,0 +1,37 @@
+<div class="head">
+  <h2>{{ heading() }}</h2>
+  @if (canGoBack() || canGoOn()) {
+  <div class="arrows">
+    <button
+      type="button"
+      [attr.aria-label]="'Scroll ' + heading() + ' back'"
+      [disabled]="!canGoBack()"
+      (click)="page(-1)"
+    >
+      &lt;
+    </button>
+    <button
+      type="button"
+      [attr.aria-label]="'Scroll ' + heading() + ' on'"
+      [disabled]="!canGoOn()"
+      (click)="page(1)"
+    >
+      &gt;
+    </button>
+  </div>
+  }
+</div>
+<ul #strip class="strip" (scroll)="updateArrows()">
+  @for (item of items(); track item.title) {
+  <li>
+    <button
+      type="button"
+      class="poster"
+      [attr.aria-label]="item.title"
+      (click)="opened.emit(item)"
+    >
+      <app-media-poster [item]="item" />
+    </button>
+  </li>
+  }
+</ul>
