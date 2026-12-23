@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component } from '@angular/core';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { marked } from 'marked';
@@ -20,7 +20,7 @@ interface BlogPost {
 @Component({
   selector: 'app-blog',
   standalone: true,
-  imports: [CommonModule, SearchInputComponent],
+  imports: [SearchInputComponent],
   templateUrl: './blog.component.html',
   styleUrl: './blog.component.scss',
 })

@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, ElementRef, HostListener, OnInit, ViewChild } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 
@@ -52,7 +52,7 @@ const SCROLLBAR_WIDTH_PX = 17;
 @Component({
   selector: 'app-library',
   standalone: true,
-  imports: [CommonModule],
+  imports: [],
   templateUrl: './library.component.html',
   styleUrls: ['./library.component.scss'],
 })

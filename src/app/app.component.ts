@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { PreloaderComponent } from './components/preloader/preloader.component';
-import { CommonModule } from '@angular/common';
+
 import { NavigationBarComponent } from './components/navigation-bar/navigation-bar.component';
 import { BackgroundComponent } from './components/background/background.component';
 import { SkipPreloadComponent } from './components/preloader/skip-preload/skip-preload.component';
@@ -14,12 +14,11 @@ import { CodexCacheService } from './services/codex-cache/codex-cache.service';
   standalone: true,
   imports: [
     PreloaderComponent,
-    CommonModule,
     NavigationBarComponent,
     BackgroundComponent,
     RouterOutlet,
-    SkipPreloadComponent,
-  ],
+    SkipPreloadComponent
+],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',
 })

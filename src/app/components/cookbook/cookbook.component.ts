@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component } from '@angular/core';
 import { GoogleSheetsService } from '../../services/google-sheets/google-sheets-service.service';
 import { SearchInputComponent } from '../common/search-input/search-input.component';
@@ -21,7 +21,7 @@ type SortDirection = 'asc' | 'desc' | null;
 @Component({
   selector: 'app-cookbook',
   standalone: true,
-  imports: [CommonModule, SearchInputComponent, TerminalDialogComponent],
+  imports: [SearchInputComponent, TerminalDialogComponent],
   templateUrl: './cookbook.component.html',
   styleUrl: './cookbook.component.scss',
 })

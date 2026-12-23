@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { ProjectSelectionButtonComponent } from './project-selection-button/project-selection-button.component';
 import { TerminalDialogComponent } from '../terminal-dialog/terminal-dialog.component';
-import { CommonModule } from '@angular/common';
+
 import { ProjectsCacheService, Project } from '../../services/projects-cache/projects-cache.service';
 
 @Component({
@@ -9,9 +9,8 @@ import { ProjectsCacheService, Project } from '../../services/projects-cache/pro
   standalone: true,
   imports: [
     ProjectSelectionButtonComponent,
-    TerminalDialogComponent,
-    CommonModule,
-  ],
+    TerminalDialogComponent
+],
   templateUrl: './projects.component.html',
   styleUrl: './projects.component.scss',
 })

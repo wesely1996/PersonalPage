@@ -7,7 +7,7 @@ import {
   AfterViewInit,
   EventEmitter,
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { WebBrowserComponent } from '../web-browser/web-browser.component';
 import { ArticleComponent } from '../article/article.component';
 import { PdfViewerComponent } from '../pdf-viewer/pdf-viewer.component';
@@ -18,13 +18,12 @@ import { StudyArticleComponent } from '../study/study-article/study-article.comp
   selector: 'app-terminal-dialog',
   standalone: true,
   imports: [
-    CommonModule,
     WebBrowserComponent,
     ArticleComponent,
     PdfViewerComponent,
     RecipeDetailsComponent,
-    StudyArticleComponent,
-  ],
+    StudyArticleComponent
+],
   templateUrl: './terminal-dialog.component.html',
   styleUrls: ['./terminal-dialog.component.scss'],
 })

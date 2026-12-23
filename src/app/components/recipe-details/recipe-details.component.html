@@ -1,40 +1,51 @@
-<div class="recipe" *ngIf="data; else missing">
-  <h2 class="recipe-title">{{ title }}</h2>
-
-  <div class="categories" *ngIf="categories.length">
-    <span class="label">Categories</span>
-    <span class="values">{{ categories.join(', ') }}</span>
-  </div>
-
-  <div class="rating" *ngIf="rating">
-    <span class="label">Rating</span>
-    <div class="stars">
-      <span *ngFor="let filled of starSlots" [class.filled]="filled">&#9733;</span>
-    </div>
-  </div>
-
-  <div class="section" *ngIf="ingredients.length">
-    <h3>Ingredients</h3>
-    <div class="ingredients-table">
-      <div class="row header">
-        <span>Ingredient</span>
-        <span>Quantity</span>
+@if (data) {
+  <div class="recipe">
+    <h2 class="recipe-title">{{ title }}</h2>
+    @if (categories.length) {
+      <div class="categories">
+        <span class="label">Categories</span>
+        <span class="values">{{ categories.join(', ') }}</span>
       </div>
-      <div class="row" *ngFor="let item of ingredients">
-        <span class="name">{{ item.name }}</span>
-        <span class="quantity">{{ item.quantity || '—' }}</span>
+    }
+    @if (rating) {
+      <div class="rating">
+        <span class="label">Rating</span>
+        <div class="stars">
+          @for (filled of starSlots; track filled) {
+            <span [class.filled]="filled">&#9733;</span>
+          }
+        </div>
       </div>
-    </div>
+    }
+    @if (ingredients.length) {
+      <div class="section">
+        <h3>Ingredients</h3>
+        <div class="ingredients-table">
+          <div class="row header">
+            <span>Ingredient</span>
+            <span>Quantity</span>
+          </div>
+          @for (item of ingredients; track item) {
+            <div class="row">
+              <span class="name">{{ item.name }}</span>
+              <span class="quantity">{{ item.quantity || '—' }}</span>
+            </div>
+          }
+        </div>
+      </div>
+    }
+    @if (steps.length) {
+      <div class="section instructions">
+        <h3>Instructions</h3>
+        <ol>
+          @for (step of steps; track step) {
+            <li>{{ step }}</li>
+          }
+        </ol>
+      </div>
+    }
   </div>
-
-  <div class="section instructions" *ngIf="steps.length">
-    <h3>Instructions</h3>
-    <ol>
-      <li *ngFor="let step of steps">{{ step }}</li>
-    </ol>
-  </div>
-</div>
-
-<ng-template #missing>
+} @else {
   <div class="empty">No recipe selected.</div>
-</ng-template>
+}
+

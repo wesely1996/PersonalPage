@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import {
   ViewChild,
   ElementRef,
@@ -20,7 +20,7 @@ import { ScreenSizeService } from '../../../services/screen-size/screen-size.ser
 @Component({
   selector: 'app-hacker-run-game',
   standalone: true,
-  imports: [CommonModule],
+  imports: [],
   templateUrl: './hacker-run-game.component.html',
   styleUrls: ['./hacker-run-game.component.scss'],
 })

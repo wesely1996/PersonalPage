@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, Input } from '@angular/core';
 import { parseDelimitedList } from '../../helpers/parse-delimited-list';
 
@@ -7,7 +7,7 @@ type Ingredient = { name: string; quantity: string };
 @Component({
   selector: 'app-recipe-details',
   standalone: true,
-  imports: [CommonModule],
+  imports: [],
   templateUrl: './recipe-details.component.html',
   styleUrl: './recipe-details.component.scss',
 })

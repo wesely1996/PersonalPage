@@ -9,40 +9,46 @@
       ></app-search-input>
     </div>
 
-    <div
-      class="table-wrapper"
-      *ngIf="filtered.length && columns.length; else empty"
-    >
-      <table>
-        <thead>
-          <tr>
-            <th
-              *ngFor="let col of columns"
-              class="sortable"
-              (click)="toggleSort(col)"
-              [attr.data-sort]="getSortIndicator(col)"
-            >
-              {{ col }}
-              <img
-                *ngIf="getSortIndicator(col) !== 'none'"
-                src="icons/arrow.png"
-                alt="^"
-                class="folder-icon sort-arrow"
-                [class.asc]="getSortIndicator(col) === 'asc'"
-              />
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let row of filtered">
-            <td *ngFor="let col of columns">{{ row[col] }}</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <ng-template #empty>
+    @if (filtered.length && columns.length) {
+      <div
+        class="table-wrapper"
+        >
+        <table>
+          <thead>
+            <tr>
+              @for (col of columns; track col) {
+                <th
+                  class="sortable"
+                  (click)="toggleSort(col)"
+                  [attr.data-sort]="getSortIndicator(col)"
+                  >
+                  {{ col }}
+                  @if (getSortIndicator(col) !== 'none') {
+                    <img
+                      src="icons/arrow.png"
+                      alt="^"
+                      class="folder-icon sort-arrow"
+                      [class.asc]="getSortIndicator(col) === 'asc'"
+                      />
+                  }
+                </th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of filtered; track row) {
+              <tr>
+                @for (col of columns; track col) {
+                  <td>{{ row[col] }}</td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
       <div class="empty">No data</div>
-    </ng-template>
+    }
+
   </div>
 </div>

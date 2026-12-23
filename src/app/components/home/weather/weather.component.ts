@@ -1,13 +1,13 @@
 import { Component, OnInit } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { CommonModule } from '@angular/common';
+
 import { addHours } from 'date-fns';
 
 @Component({
   selector: 'app-weather',
   standalone: true,
   templateUrl: './weather.component.html',
-  imports: [CommonModule],
+  imports: [],
   styleUrls: ['./weather.component.scss'],
 })
 export class WeatherComponent implements OnInit {

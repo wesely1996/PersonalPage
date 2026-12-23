@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, Input } from '@angular/core';
 import { GoogleSheetsService } from '../../../services/google-sheets/google-sheets-service.service';
 import { SearchInputComponent } from '../search-input/search-input.component';
@@ -9,7 +9,7 @@ type SortDirection = 'asc' | 'desc' | null;
 @Component({
   selector: 'app-data-table',
   standalone: true,
-  imports: [CommonModule, SearchInputComponent],
+  imports: [SearchInputComponent],
   templateUrl: './data-table.component.html',
   styleUrl: './data-table.component.scss',
 })

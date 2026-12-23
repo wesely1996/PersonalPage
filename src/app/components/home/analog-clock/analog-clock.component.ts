@@ -1,10 +1,10 @@
 import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 
 @Component({
   selector: 'app-analog-clock',
   standalone: true,
-  imports: [CommonModule],
+  imports: [],
   templateUrl: './analog-clock.component.html',
   styleUrls: ['./analog-clock.component.scss'],
 })

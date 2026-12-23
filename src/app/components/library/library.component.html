@@ -1,70 +1,90 @@
 <div class="library" [class.body-lock]="selectedBook">
   <!-- Intro overlay: glitch -> black -> CRT power-on -->
-  <div
-    class="intro-overlay"
-    *ngIf="introPhase !== 'ready'"
-    [class.phase-glitch]="introPhase === 'glitch'"
-    [class.phase-black]="introPhase === 'black'"
-    [class.phase-crt]="introPhase === 'crt'"
-  >
-    <div class="glitch-text" *ngIf="introPhase === 'glitch'">LIBRARY</div>
-    <ng-container *ngIf="introPhase === 'crt'">
-      <div class="crt-mask crt-mask-top"></div>
-      <div class="crt-mask crt-mask-bottom"></div>
-      <div class="crt-line"></div>
-      <div class="scanlines"></div>
-    </ng-container>
-  </div>
+  @if (introPhase !== 'ready') {
+    <div
+      class="intro-overlay"
+      [class.phase-glitch]="introPhase === 'glitch'"
+      [class.phase-black]="introPhase === 'black'"
+      [class.phase-crt]="introPhase === 'crt'"
+      >
+      @if (introPhase === 'glitch') {
+        <div class="glitch-text">LIBRARY</div>
+      }
+      @if (introPhase === 'crt') {
+        <div class="crt-mask crt-mask-top"></div>
+        <div class="crt-mask crt-mask-bottom"></div>
+        <div class="crt-line"></div>
+        <div class="scanlines"></div>
+      }
+    </div>
+  }
 
   <!-- Scene -->
   <div class="library-scene">
     <div class="shelf-scroll" #shelfScroll>
-      <div class="shelf-row" *ngFor="let shelf of shelves">
-        <div class="shelf">
-          <div class="shelf-plank"></div>
-          <div class="shelf-books">
-            <div
-              class="book-spine"
-              *ngFor="let book of shelf"
-              [style.background-color]="spineColor(book.genre)"
-              [style.width.rem]="spineWidth(book.title)"
-              (click)="openBook(book)"
-            >
-              <span class="spine-title">{{ book.title }}</span>
-              <span class="spine-author">{{ book.author }}</span>
+      @for (shelf of shelves; track shelf) {
+        <div class="shelf-row">
+          <div class="shelf">
+            <div class="shelf-plank"></div>
+            <div class="shelf-books">
+              @for (book of shelf; track book) {
+                <div
+                  class="book-spine"
+                  [style.background-color]="spineColor(book.genre)"
+                  [style.width.rem]="spineWidth(book.title)"
+                  (click)="openBook(book)"
+                  >
+                  <span class="spine-title">{{ book.title }}</span>
+                  <span class="spine-author">{{ book.author }}</span>
+                </div>
+              }
             </div>
           </div>
         </div>
-      </div>
+      }
     </div>
   </div>
 
   <!-- Open book overlay -->
-  <div class="book-backdrop" *ngIf="selectedBook" (click)="closeBook()">
-    <div class="open-book" (click)="$event.stopPropagation()">
-      <div class="page page-left">
-        <h2>{{ selectedBook.title }}</h2>
-        <p class="author">by {{ selectedBook.author }}</p>
-        <p class="meta">Genre: {{ selectedBook.genre }}</p>
-        <p class="meta" *ngIf="selectedBook.year">Year: {{ selectedBook.year }}</p>
-        <div class="stars">
-          <span *ngFor="let filled of stars(selectedBook.score)" [class.filled]="filled">&#9733;</span>
+  @if (selectedBook) {
+    <div class="book-backdrop" (click)="closeBook()">
+      <div class="open-book" (click)="$event.stopPropagation()">
+        <div class="page page-left">
+          <h2>{{ selectedBook.title }}</h2>
+          <p class="author">by {{ selectedBook.author }}</p>
+          <p class="meta">Genre: {{ selectedBook.genre }}</p>
+          @if (selectedBook.year) {
+            <p class="meta">Year: {{ selectedBook.year }}</p>
+          }
+          <div class="stars">
+            @for (filled of stars(selectedBook.score); track filled) {
+              <span [class.filled]="filled">&#9733;</span>
+            }
+          </div>
+          @if (selectedBook.status) {
+            <p class="meta">
+              Status: {{ selectedBook.status.type }}
+              @if (selectedBook.status.current_chapter) {
+                ({{ selectedBook.status.current_chapter }})
+              }
+              @if (selectedBook.status.last_chapter_read) {
+                ({{ selectedBook.status.last_chapter_read }})
+              }
+            </p>
+          }
         </div>
-        <p class="meta" *ngIf="selectedBook.status">
-          Status: {{ selectedBook.status.type }}
-          <ng-container *ngIf="selectedBook.status.current_chapter">
-            ({{ selectedBook.status.current_chapter }})
-          </ng-container>
-          <ng-container *ngIf="selectedBook.status.last_chapter_read">
-            ({{ selectedBook.status.last_chapter_read }})
-          </ng-container>
-        </p>
-      </div>
-      <div class="page page-right">
-        <p class="synopsis" *ngIf="selectedBook.synopsis">{{ selectedBook.synopsis }}</p>
-        <p class="quote" *ngIf="selectedBook.quote">&ldquo;{{ selectedBook.quote }}&rdquo;</p>
-        <a class="link" *ngIf="selectedBook.link" [href]="selectedBook.link" target="_blank" rel="noopener">More info</a>
+        <div class="page page-right">
+          @if (selectedBook.synopsis) {
+            <p class="synopsis">{{ selectedBook.synopsis }}</p>
+          }
+          @if (selectedBook.quote) {
+            <p class="quote">&ldquo;{{ selectedBook.quote }}&rdquo;</p>
+          }
+          @if (selectedBook.link) {
+            <a class="link" [href]="selectedBook.link" target="_blank" rel="noopener">More info</a>
+          }
+        </div>
       </div>
     </div>
-  </div>
+  }
 </div>

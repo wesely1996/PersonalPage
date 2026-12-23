@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, ElementRef, HostListener, Input, OnInit, ViewChild } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 
@@ -37,7 +37,7 @@ const SCROLLBAR_WIDTH_PX = 17;
 @Component({
   selector: 'app-media-shelf',
   standalone: true,
-  imports: [CommonModule],
+  imports: [],
   templateUrl: './media-shelf.component.html',
   styleUrls: ['./media-shelf.component.scss'],
 })

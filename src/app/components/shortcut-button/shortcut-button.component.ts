@@ -1,11 +1,11 @@
 import { Component, Input } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-shortcut-button',
   standalone: true,
-  imports: [CommonModule],
+  imports: [],
   templateUrl: './shortcut-button.component.html',
   styleUrls: ['./shortcut-button.component.scss'],
 })
