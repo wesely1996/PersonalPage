@@ -1,0 +1,18 @@
+<div class="pane">
+  <p class="title">
+    <span class="lock" aria-hidden="true"></span>{{ projectName() }}
+  </p>
+  @if (description()) {
+  <p class="description">{{ description() }}</p>
+  }
+  <p>This is a private project, so you can't open it from here.</p>
+  <p>
+    Want to contribute or know more?
+    <a routerLink="/codex">Contact me</a>, my details are in the codex.
+  </p>
+  <span
+    class="countdown"
+    aria-hidden="true"
+    [style.animation-duration.ms]="durationMs"
+  ></span>
+</div>

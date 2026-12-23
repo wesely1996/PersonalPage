@@ -2,6 +2,7 @@ import { fakeAsync, tick } from '@angular/core/testing';
 
 import { GoogleSheetsService } from '../google-sheets/google-sheets-service.service';
 import { Project, ProjectsCacheService } from './projects-cache.service';
+import { RECENT_PROJECTS } from './recent-projects';
 
 describe('ProjectsCacheService', () => {
   let sheetsSpy: jasmine.SpyObj<GoogleSheetsService>;
@@ -30,7 +31,7 @@ describe('ProjectsCacheService', () => {
 
     const result = await service.getProjects();
 
-    expect(result).toEqual(sampleProjects);
+    expect(result).toEqual([...RECENT_PROJECTS, ...sampleProjects]);
     expect(sheetsSpy.fetchBooksFromSheet).not.toHaveBeenCalled();
   });
 
@@ -44,10 +45,24 @@ describe('ProjectsCacheService', () => {
 
     const result = await service.getProjects();
 
-    expect(result.map((p) => p.id)).toEqual([1, 2]);
+    const recent = RECENT_PROJECTS.map((p) => p.id);
+    expect(result.map((p) => p.id)).toEqual([...recent, 1, 2]);
     const cached = JSON.parse(localStorage.getItem('projectsCache:v1') as string);
-    expect(cached.data.map((p: Project) => p.id)).toEqual([1, 2]);
+    expect(cached.data.map((p: Project) => p.id)).toEqual([2, 1]);
     expect(typeof cached.ts).toBe('number');
+  });
+
+  it('lets a sheet row replace the built-in entry with the same link', async () => {
+    const { link } = RECENT_PROJECTS[0];
+    sheetsSpy.fetchBooksFromSheet.and.resolveTo([
+      { id: 15, name: 'From sheet', yearStarted: 2026, component: 'article', link },
+    ]);
+
+    const result = await service.getProjects();
+
+    expect(result.filter((p) => p.link === link).map((p) => p.name)).toEqual([
+      'From sheet',
+    ]);
   });
 
   it('prefetch swallows getProjects errors', fakeAsync(() => {

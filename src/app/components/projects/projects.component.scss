@@ -1,41 +1,32 @@
 @use "styles/theme.scss" as variables;
 
-.projects-component {
-  position: absolute;
-  top: variables.$layout-top-offset;
-  left: variables.$layout-side-offset;
-  right: variables.$layout-side-offset;
-  bottom: variables.$layout-bottom-offset;
-  padding: variables.$container-padding;
-  display: flex;
-  flex-wrap: wrap;
-  gap: variables.$card-margin;
-  justify-content: center;
-  align-content: flex-start;
-  align-items: flex-start;
+.page {
+  display: grid;
+  align-content: safe center;
+}
+
+.projects-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(11rem, 44%), 1fr));
+  grid-auto-rows: minmax(11rem, auto);
+  gap: clamp(0.75rem, 1.5vw, 1.25rem);
+}
+
+.state {
+  margin: 0;
+  padding: 1rem;
   background: variables.$panel-background;
-  overflow: auto;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
+  color: variables.$color-primary;
 
-  &::-webkit-scrollbar {
-    display: none;
+  &.error {
+    color: variables.$color-error-red;
   }
-}
 
-.projects-component {
-  @media (min-width: variables.$breakpoint-desktop) {
-    align-content: center;
-    align-items: center;
+  button {
+    margin-left: 1ch;
+    padding: 0.5rem 1rem;
+    border: 1px solid currentColor;
+    background: transparent;
+    cursor: pointer;
   }
-}
-
-.projects-component-container {
-  display: flex;
-  width: auto;
-  height: auto;
-  align-items: center;
-  padding: 0;
-  gap: variables.$base-gap;
-  flex: 0 0 auto;
 }

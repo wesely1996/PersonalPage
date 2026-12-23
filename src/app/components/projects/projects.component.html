@@ -1,25 +1,37 @@
-<div class="projects-component">
-  @for (project of projects; track project) {
-    <div class="projects-component-container">
-      <app-project-selection-button
-        [projectName]="project.name"
-        [startDate]="project.yearStarted"
-        [endDate]="project.yearFinished ?? null"
-        (click)="openProject(project.id)"
-        >
-      </app-project-selection-button>
-    </div>
+<app-loading-gate label="projects" [pending]="status() === 'loading'">
+<section class="page">
+  <h1 class="visually-hidden">Projects</h1>
+  @if (status() === 'error') {
+  <p class="state error">
+    Projects could not be loaded. Check your connection and try again.
+    <button type="button" (click)="load()">Try again</button>
+  </p>
   }
-</div>
+  <div class="projects-grid">
+    @for (project of projects(); track project.id) {
+    <app-project-selection-button
+      [projectName]="project.name"
+      [startDate]="project.yearStarted"
+      [endDate]="project.yearFinished ?? null"
+      [locked]="project.component === 'private'"
+      (click)="openProject(project.id)"
+    />
+    }
+  </div>
+</section>
+</app-loading-gate>
 
-@if (selectedProject != null) {
-  <app-terminal-dialog
-    [title]="selectedProject.name"
-    [component]="selectedProject.component"
-    [componentData]="selectedProject.link"
-    [width]="'100%'"
-    [height]="'100%'"
-    (closeDialogEvent)="closeDialog()"
-    >
-  </app-terminal-dialog>
-}
+@if (selectedProject(); as project) { @if (project.component === 'private') {
+<app-private-notice
+  [projectName]="project.name"
+  [description]="project.description ?? ''"
+  (closed)="closeDialog()"
+/>
+} @else {
+<app-terminal-dialog
+  [title]="project.name"
+  [component]="project.component"
+  [componentData]="project.link"
+  (closeDialogEvent)="closeDialog()"
+/>
+} }
