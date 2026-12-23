@@ -1,5 +1,5 @@
 import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
-import { PdfViewerModule } from 'ng2-pdf-viewer';
+import { PdfViewerComponent as Ng2PdfViewerComponent } from 'ng2-pdf-viewer';
 
 @Component({
   selector: 'app-pdf-viewer',
@@ -7,7 +7,7 @@ import { PdfViewerModule } from 'ng2-pdf-viewer';
   styleUrls: ['./pdf-viewer.component.scss'],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [PdfViewerModule],
+  imports: [Ng2PdfViewerComponent],
 })
 export class PdfViewerComponent {
   @Input() pdfUrl: string = '';
