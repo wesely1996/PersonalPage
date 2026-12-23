@@ -1,0 +1,28 @@
+@let art = poster();
+<div
+  class="sheet"
+  [class]="art.face + ' title-' + art.titleAt"
+  [style.background-color]="art.background"
+  [style.color]="art.ink"
+  [style.--sheet]="art.background"
+>
+  <svg viewBox="0 0 200 300" aria-hidden="true">
+    @for (shape of art.shapes; track $index) {
+    <path
+      [attr.d]="shape.d"
+      [attr.fill]="shape.fill"
+      [attr.opacity]="shape.opacity"
+    />
+    }
+  </svg>
+  @if (!artOnly()) {
+  <div class="lettering">
+    <span class="title" [style.font-size.cqw]="art.titleSize">{{
+      item().title
+    }}</span>
+    @if (credit()) {
+    <span class="credit">{{ credit() }}</span>
+    }
+  </div>
+  }
+</div>

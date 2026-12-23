@@ -1,19 +1,28 @@
-<div class="game-container">
-  @if(!gameRunning){
-  <div class="game-title">
-    <h1>HACKER RUN GAME</h1>
-    <p>
-      Current high score: @if(isLoadingHighScore){
-      <span>Loading...</span>
+<section class="pane">
+  <h2 class="pane-title">Hacker run</h2>
+  <div
+    class="game-container"
+    role="button"
+    tabindex="0"
+    aria-label="Hacker run game. Press space to start and to jump."
+    (pointerdown)="press()"
+    (pointerup)="release()"
+    (pointercancel)="release()"
+    (pointerleave)="release()"
+    (keydown)="onKeydown($event)"
+    (keyup)="release()"
+    (contextmenu)="$event.preventDefault()"
+  >
+    @if (!gameRunning) {
+    <div class="game-title">
+      @if (isLoadingHighScore) {
+      <p>Loading high score...</p>
       } @else {
-      <span>{{ highScoreName }} - {{ highScore }}</span>
+      <p class="play">Tap or press space to play</p>
+      <p>High score: {{ highScoreName }} - {{ highScore }}</p>
       }
-    </p>
-    <br />
-    @if(!isLoadingHighScore){
-    <h2>Click to play</h2>
+    </div>
     }
+    <canvas #gameCanvas width="500" height="250"></canvas>
   </div>
-  }
-  <canvas #gameCanvas width="500" height="250"></canvas>
-</div>
+</section>

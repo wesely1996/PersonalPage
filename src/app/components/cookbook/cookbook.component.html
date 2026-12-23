@@ -1,92 +1,68 @@
-<div class="cookbook">
-  <div class="panel">
-    <div class="panel-header">
-      <h1>Cookbook</h1>
-      <app-search-input
-        [placeholder]="'Search recipes by name, ingredients, or category...'"
-        [value]="query"
-        (valueChange)="applyFilter($event)"
-      ></app-search-input>
-    </div>
+<app-loading-gate label="recipes" [pending]="status() === 'loading'">
+<section class="page">
+  <div class="pane">
+    <h1 class="pane-title">Cookbook</h1>
+    <app-search-input
+      placeholder="Search name, ingredient or category"
+      [value]="query()"
+      (valueChange)="query.set($event)"
+    />
 
-    <div class="table-wrapper" *ngIf="filtered.length; else emptyState">
-      <table>
-        <thead>
-          <tr>
-            <th
-              class="sortable"
-              (click)="toggleSort('title')"
-              [attr.data-sort]="getSortIndicator('title')"
+    @if (status() === 'error') {
+    <p class="empty error">
+      Recipes could not be loaded. Check your connection and reload the page.
+    </p>
+    } @else if (filtered().length) {
+    <table>
+      <thead>
+        <tr>
+          @for (col of columns; track col.key) {
+          <th scope="col" [class]="col.key" [attr.aria-sort]="ariaSort(col.key)">
+            <button type="button" (click)="toggleSort(col.key)">
+              {{ col.label }}
+              <span class="sort-arrow" aria-hidden="true">{{
+                sortArrow(col.key)
+              }}</span>
+            </button>
+          </th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (recipe of filtered(); track recipe) {
+        <tr (click)="selected.set(recipe)">
+          <td class="title">
+            <button type="button">{{ recipe.title }}</button>
+          </td>
+          <td class="categories">{{ recipe.categories?.join(", ") }}</td>
+          <td class="rating">
+            <span
+              class="stars"
+              role="img"
+              [attr.aria-label]="recipe.rating + ' out of 5 stars'"
             >
-              Title
-              <img
-                *ngIf="getSortIndicator('title') !== 'none'"
-                src="icons/arrow.png"
-                alt="^"
-                class="folder-icon sort-arrow"
-                [class.asc]="getSortIndicator('title') === 'asc'"
-              />
-            </th>
-            <th
-              class="category-col sortable"
-              (click)="toggleSort('categories')"
-              [attr.data-sort]="getSortIndicator('categories')"
-            >
-              Category
-              <img
-                *ngIf="getSortIndicator('categories') !== 'none'"
-                src="icons/arrow.png"
-                alt="^"
-                class="folder-icon sort-arrow"
-                [class.asc]="getSortIndicator('categories') === 'asc'"
-              />
-            </th>
-            <th
-              class="rating-col sortable"
-              (click)="toggleSort('rating')"
-              [attr.data-sort]="getSortIndicator('rating')"
-            >
-              Rating
-              <img
-                *ngIf="getSortIndicator('rating') !== 'none'"
-                src="icons/arrow.png"
-                alt="^"
-                class="folder-icon sort-arrow"
-                [class.asc]="getSortIndicator('rating') === 'asc'"
-              />
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let recipe of filtered" (click)="openRecipe(recipe)">
-            <td>{{ recipe.title }}</td>
-            <td class="category-col">{{ recipe.categories?.join(", ") }}</td>
-            <td class="rating-col">
-              <div class="stars">
-                <span
-                  *ngFor="let filled of getStars(recipe.rating); let i = index"
-                  [class.filled]="filled"
-                >
-                  &#9733;
-                </span>
-              </div>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <ng-template #emptyState>
-      <div class="empty">No recipes found.</div>
-    </ng-template>
+              @for (filled of getStars(recipe.rating); track $index) {<span
+                [class.filled]="filled"
+                >&#9733;</span
+              >}
+            </span>
+          </td>
+        </tr>
+        }
+      </tbody>
+    </table>
+    } @else {
+    <p class="empty">No recipes found. Try a shorter search.</p>
+    }
   </div>
+</section>
+</app-loading-gate>
 
-  @if (selected) {
-  <app-terminal-dialog
-    [title]="selected?.title || 'Recipe'"
-    [component]="'recipe'"
-    [componentData]="selected"
-    (closeDialogEvent)="closeDialog()"
-  ></app-terminal-dialog>
-  }
-</div>
+@if (selected(); as recipe) {
+<app-terminal-dialog
+  [title]="recipe.title"
+  component="recipe"
+  [componentData]="recipe"
+  (closeDialogEvent)="selected.set(null)"
+/>
+}

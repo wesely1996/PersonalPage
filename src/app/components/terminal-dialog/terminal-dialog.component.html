@@ -1,30 +1,36 @@
-<div #dialog class="terminal-dialog">
-  <div class="terminal-header">
-    <span class="title">{{ title }}</span>
-    <button class="close-btn" (click)="close()">✖</button>
-  </div>
-  <div class="terminal-content">
-    @if (component != null) { @switch (component) { @case ('web-browser') {
-    <app-web-browser [address]="componentData" style="height: 100%">
-    </app-web-browser>
-    } @case ('article') {
-    <app-article [address]="componentData" style="height: 100%"> </app-article>
-    } @case ('pdf-viewer') {
-    <app-pdf-viewer
-      [pdfUrl]="componentData"
-      wrapperWidth="100%"
-      wrapperHeight="100%"
-      pdfWidth="100%"
-      pdfHeight="100%"
-      style="height: 100%; width: 100%"
+<dialog
+  #dialog
+  appModal
+  class="terminal-dialog"
+  [attr.aria-label]="title()"
+  [style.translate]="offset()"
+  (dismissed)="close()"
+>
+  <div class="terminal-frame">
+    <div
+      class="terminal-header"
+      (pointerdown)="startDrag($event)"
+      (pointermove)="drag($event)"
+      (pointerup)="endDrag()"
+      (pointercancel)="endDrag()"
     >
-    </app-pdf-viewer>
-    } @case ('recipe') {
-    <app-recipe-details [data]="componentData" style="height: 100%">
-    </app-recipe-details>
-    } @case ('study') {
-    <app-study-article [topic]="componentData" style="height: 100%">
-    </app-study-article>
-    } } }
+      <h2 class="title">{{ title() }}</h2>
+      <button type="button" class="close-btn" aria-label="Close" (click)="close()">
+        [x]
+      </button>
+    </div>
+    <div class="terminal-content">
+      @switch (component()) { @case ('web-browser') {
+      <app-web-browser [address]="componentData()" />
+      } @case ('article') {
+      <app-article [address]="componentData()" />
+      } @case ('pdf-viewer') { @defer (on immediate) {
+      <app-pdf-viewer [pdfUrl]="componentData()" />
+      } } @case ('recipe') {
+      <app-recipe-details [data]="componentData()" />
+      } @case ('study') {
+      <app-study-article [topic]="componentData()" />
+      } }
+    </div>
   </div>
-</div>
+</dialog>

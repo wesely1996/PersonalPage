@@ -1,0 +1,12 @@
+@if (phase() !== 'ready') {
+<div class="intro-overlay" [class]="'phase-' + phase()" aria-hidden="true">
+  @if (phase() === 'glitch') {
+  <div class="glitch-text">{{ word() }}</div>
+  } @else if (phase() === 'crt') {
+  <div class="crt-mask crt-mask-top"></div>
+  <div class="crt-mask crt-mask-bottom"></div>
+  <div class="crt-line"></div>
+  <div class="scanlines"></div>
+  }
+</div>
+}

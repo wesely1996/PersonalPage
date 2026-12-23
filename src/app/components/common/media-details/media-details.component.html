@@ -1,0 +1,26 @@
+@let entry = item();
+<dialog appModal class="overlay" [attr.aria-label]="entry.title" (dismissed)="closed.emit()">
+  <div class="tablet">
+    <div class="tablet-screen">
+      <button type="button" class="overlay-close" aria-label="Close" (click)="closed.emit()">
+        [x]
+      </button>
+      <h2>{{ entry.title }}</h2>
+      <dl>
+        @for (detail of details(); track detail.label) {
+        <div><dt>{{ detail.label }}</dt><dd>{{ detail.value }}</dd></div>
+        }
+      </dl>
+      <div class="stars" role="img" [attr.aria-label]="entry.score + ' out of 5 stars'">
+        @for (filled of stars(); track $index) {
+        <span [class.filled]="filled">&#9733;</span>
+        }
+      </div>
+      @if (entry.synopsis) {
+      <p class="synopsis">{{ entry.synopsis }}</p>
+      } @if (entry.link) {
+      <a class="link" [href]="entry.link" target="_blank" rel="noopener">More info</a>
+      }
+    </div>
+  </div>
+</dialog>

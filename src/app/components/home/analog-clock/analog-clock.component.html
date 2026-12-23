@@ -1,14 +1,13 @@
-<div class="clock-container">
-  <div class="clock">
-    <div
-      class="tick"
-      *ngFor="let i of ticks"
-      [style.transform]="'rotate(' + i * 30 + 'deg) translateY(-90px)'"
-    ></div>
-
-    <div class="hand hr"></div>
-    <div class="hand min"></div>
-    <div class="hand sec"></div>
-    <div class="center-dot"></div>
-  </div>
-</div>
+<section class="pane">
+  <h2 class="pane-title">Clock</h2>
+  <svg viewBox="-50 -50 100 100" role="img" [attr.aria-label]="label()">
+    <circle class="face" r="46" />
+    @for (tick of ticks; track tick) {
+    <line class="tick" y1="-42" y2="-36" [attr.transform]="rotate(tick * 30)" />
+    }
+    <line class="hand hr" y2="-24" [attr.transform]="rotate(hour())" />
+    <line class="hand min" y2="-34" [attr.transform]="rotate(minute())" />
+    <line class="hand sec" y2="-40" [attr.transform]="rotate(second())" />
+    <circle class="hub" r="2.2" />
+  </svg>
+</section>

@@ -1,35 +1,44 @@
-import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnDestroy,
+  OnInit,
+  computed,
+  signal,
+} from '@angular/core';
 
 @Component({
   selector: 'app-analog-clock',
-  standalone: true,
-  imports: [CommonModule],
   templateUrl: './analog-clock.component.html',
-  styleUrls: ['./analog-clock.component.scss'],
+  styleUrl: './analog-clock.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class AnalogClockComponent implements OnInit {
-  ticks = Array.from({ length: 12 }, (_, i) => i);
+export class AnalogClockComponent implements OnInit, OnDestroy {
+  readonly ticks = Array.from({ length: 12 }, (_, i) => i);
+  readonly now = signal(new Date());
+
+  readonly second = computed(() => this.now().getSeconds() * 6);
+  readonly minute = computed(
+    () => this.now().getMinutes() * 6 + this.now().getSeconds() / 10
+  );
+  readonly hour = computed(
+    () => (this.now().getHours() % 12) * 30 + this.now().getMinutes() / 2
+  );
+  readonly label = computed(() =>
+    this.now().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  );
+
+  private timer?: ReturnType<typeof setInterval>;
 
   ngOnInit(): void {
-    this.updateClock();
-    setInterval(() => this.updateClock(), 1000);
+    this.timer = setInterval(() => this.now.set(new Date()), 1000);
   }
 
-  updateClock(): void {
-    const now = new Date();
-    const sec = -90 + now.getSeconds() * 6;
-    const min = -90 + now.getMinutes() * 6 + sec / 60;
-    const hr = -90 + (now.getHours() % 12) * 30 + min / 12;
+  ngOnDestroy(): void {
+    clearInterval(this.timer);
+  }
 
-    const secHand = document.querySelector('.hand.sec') as HTMLElement;
-    const minHand = document.querySelector('.hand.min') as HTMLElement;
-    const hrHand = document.querySelector('.hand.hr') as HTMLElement;
-
-    if (secHand && minHand && hrHand) {
-      secHand.style.transform = `rotate(${sec}deg)`;
-      minHand.style.transform = `rotate(${min}deg)`;
-      hrHand.style.transform = `rotate(${hr}deg)`;
-    }
+  rotate(degrees: number): string {
+    return `rotate(${degrees})`;
   }
 }

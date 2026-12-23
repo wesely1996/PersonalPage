@@ -1,0 +1,51 @@
+<app-crt-intro [word]="introWord()" />
+
+<app-loading-gate label="gallery" [pending]="status() === 'loading'">
+  <section class="gallery">
+    <h1 class="visually-hidden">{{ introWord() }}</h1>
+    @if (status() === 'error') {
+    <p class="state">
+      This gallery could not be loaded. Reload the page to try again.
+    </p>
+    } @if (featured(); as item) {
+    <div class="featured">
+      <app-media-poster
+        class="backdrop"
+        [item]="item"
+        [artOnly]="true"
+        aria-hidden="true"
+      />
+      <div class="pitch">
+        <h2>{{ item.title }}</h2>
+        <p class="facts">
+          @if (item.year) {<span>{{ item.year }}</span>}
+          @if (item.genre) {<span>{{ item.genre }}</span>}
+          <span>{{ item.director ?? item.creator }}</span>
+        </p>
+        <p
+          class="stars"
+          role="img"
+          [attr.aria-label]="item.score + ' out of 5 stars'"
+        >
+          @for (filled of featuredStars(); track $index) {<span
+            [class.filled]="filled"
+            >&#9733;</span
+          >}
+        </p>
+        <p class="synopsis">{{ item.synopsis }}</p>
+        <button type="button" (click)="selected.set(item)">Details</button>
+      </div>
+    </div>
+    } @for (row of rows(); track row.heading) {
+    <app-media-row
+      [heading]="row.heading"
+      [items]="row.items"
+      (opened)="selected.set($event)"
+    />
+    }
+  </section>
+</app-loading-gate>
+
+@if (selected(); as item) {
+<app-media-details [item]="item" [kind]="kind()" (closed)="selected.set(null)" />
+}

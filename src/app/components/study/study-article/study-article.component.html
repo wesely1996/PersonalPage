@@ -17,7 +17,8 @@
     </ol>
   </nav>
 
-  <div class="study-scroll" #scroller (scroll)="onScroll()">
+  <div class="study-scroll" #scroller tabindex="0" autofocus (scroll)="onScroll()">
+    <app-loading-gate label="module" [pending]="loading">
     @if (topic) {
     <header class="study-hero">
       <p class="hero-range">
@@ -34,9 +35,7 @@
     </header>
     }
 
-    @if (loading) {
-    <p class="study-state">Loading module<span class="study-cursor"></span></p>
-    } @else if (error) {
+    @if (error) {
     <p class="study-state study-state-error">{{ error }}</p>
     } @else if (html) {
     <article
@@ -48,6 +47,7 @@
       <button type="button" (click)="toTop()">Back to top</button>
     </p>
     }
+    </app-loading-gate>
   </div>
 
   <div class="study-status">

@@ -1,7 +1,12 @@
-import { Component, OnInit } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  inject,
+  signal,
+} from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { PreloaderComponent } from './components/preloader/preloader.component';
-import { CommonModule } from '@angular/common';
 import { NavigationBarComponent } from './components/navigation-bar/navigation-bar.component';
 import { BackgroundComponent } from './components/background/background.component';
 import { SkipPreloadComponent } from './components/preloader/skip-preload/skip-preload.component';
@@ -9,12 +14,12 @@ import { environment } from '../environments/environment';
 import { ProjectsCacheService } from './services/projects-cache/projects-cache.service';
 import { CodexCacheService } from './services/codex-cache/codex-cache.service';
 
+const INTRO_SEEN_KEY = 'introSeen';
+
 @Component({
   selector: 'app-root',
-  standalone: true,
   imports: [
     PreloaderComponent,
-    CommonModule,
     NavigationBarComponent,
     BackgroundComponent,
     RouterOutlet,
@@ -22,59 +27,50 @@ import { CodexCacheService } from './services/codex-cache/codex-cache.service';
   ],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AppComponent implements OnInit {
-  title = 'personal-page';
+  readonly title = 'personal-page';
+  readonly backgroundState = 'matrix';
 
-  isLoading = environment.isLoading;
-  isFirstLoadingFinished = environment.isFirstLoadingFinished;
+  // The typed intro plays once per browser session, not on every reload.
+  readonly showIntro = signal(
+    !environment.isFirstLoadingFinished && !this.introSeen()
+  );
 
-  state = 'loading';
-  backgroundState: string = 'matrix';
-
-  constructor(
-    private projectsCache: ProjectsCacheService,
-    private codexCache: CodexCacheService
-  ) {}
+  private readonly projectsCache = inject(ProjectsCacheService);
+  private readonly codexCache = inject(CodexCacheService);
 
   ngOnInit() {
+    // Warm the caches once the page itself has finished loading.
     if (document.readyState === 'complete') {
-      this.isLoading = false;
-      // Prefetch projects in background to warm cache
-      setTimeout(() => {
-        this.projectsCache.prefetch();
-        this.codexCache.prefetch();
-      });
+      this.prefetch();
     } else {
-      document.addEventListener('readystatechange', () => {
-        if (document.readyState === 'complete') {
-          this.isLoading = false;
-          setTimeout(() => {
-            this.projectsCache.prefetch();
-            this.codexCache.prefetch();
-          });
-        }
-      });
+      window.addEventListener('load', () => this.prefetch(), { once: true });
     }
   }
 
-  ngAfterViewInit() {
-    window.onload = () => {
-      this.isLoading = false;
-    };
+  finishIntro() {
+    this.showIntro.set(false);
+    try {
+      sessionStorage.setItem(INTRO_SEEN_KEY, '1');
+    } catch {
+      // Storage may be blocked; the intro simply plays again next time.
+    }
   }
 
-  FirstLoadFinished() {
-    this.isFirstLoadingFinished = true;
-    this.switchAppState('home');
-    this.switchBackground('matrix');
+  private introSeen(): boolean {
+    try {
+      return sessionStorage.getItem(INTRO_SEEN_KEY) === '1';
+    } catch {
+      return false;
+    }
   }
 
-  switchBackground(state: string) {
-    this.backgroundState = state;
-  }
-
-  switchAppState(state: string) {
-    this.state = state;
+  private prefetch() {
+    setTimeout(() => {
+      this.projectsCache.prefetch();
+      this.codexCache.prefetch();
+    });
   }
 }

@@ -1,12 +1,16 @@
 // Text colors
-$color-primary: rgba(0, 255, 0, 1); // Matrix green
+$color-primary: #00ff00; // Matrix green
 $color-hover: hsl(120, 100%, 60%);
-$color-active: rgba(0, 255, 0, 1);
-$color-text-light: #f5f5f5;
-$color-text-muted: rgba(255, 255, 255, 0.7);
-$color-link-accent: rgba(255, 0, 0, 0.7);
-$color-code-surface: #111;
-$color-error-red: #fa3535;
+$color-active: $color-primary;
+$color-ink: #d8ffd8; // Long-form text: phosphor white, easier to read than pure green
+$color-muted: #7fbf8f; // Secondary text
+$color-dim: #0f7a2a; // Frames and rules; not for text
+$color-panel: #062b0f; // Tinted surface
+$color-text-light: $color-ink;
+$color-text-muted: $color-muted;
+$color-link-accent: $color-primary;
+$color-code-surface: $color-panel;
+$color-error-red: #ff5c5c;
 // Borders
 $border-width-default: 1px;
 $border-color-primary: $color-primary;
@@ -14,46 +18,90 @@ $border-color-faint: rgba(0, 255, 0, 0.2);
 $border-none: 0;
 
 // Backgrounds
-$color-background: rgba(0, 0, 0, 1);
+$color-background: #000;
 $color-background-09: rgba(0, 0, 0, 0.9);
 $color-background-08: rgba(0, 0, 0, 0.8);
 $color-background-07: rgba(0, 0, 0, 0.7);
 $color-background-05: rgba(0, 0, 0, 0.5);
 $transparent-background: rgba(0, 0, 0, 0);
-$panel-background: $color-background-05;
+$panel-background: $color-background-09;
 $card-background: $color-background-08;
 
-// Fonts
-$font-terminal: "Courier New", monospace;
+// Fonts. VT323 is drawn from the DEC VT320 terminal; Plex Mono carries text.
+$font-terminal: "IBM Plex Mono", "Courier New", monospace;
+$font-display: "VT323", "IBM Plex Mono", "Courier New", monospace;
 
 $font-title-size: 2rem;
-$font-title-size-small-screen: 1.25rem;
+$font-title-size-small-screen: 1.5rem;
 $font-h2-size: 1.5rem;
-$font-h2-size-small-screen: 1.25rem;
 $font-h3-size: 1.25rem;
-$font-h3-size-small-screen: 1rem;
 $font-h4-size: 1rem;
-$font-h4-size-small-screen: 0.8rem;
-$font-p-size: 0.85rem;
-$font-p-size-small-screen: 0.7rem;
+$font-p-size: 0.875rem;
 $font-base-size: 1rem;
-$font-base-size-small-screen: 0.8rem;
 $font-weight-bold: 700;
 
 // Elements
 $base-gap: 0.5rem;
-$small-gap: 0.1rem;
 $container-padding: 1rem;
-$card-padding: 10px;
-$card-margin: 10px;
-$radius-card: 10px;
-$radius-panel: 10px;
+$radius-panel: 0;
 $shadow-soft: 0 0 12px rgba(0, 255, 0, 0.1);
-$shadow-text-strong: 0 0 10px rgba(0, 0, 0, 1), 0 0 28px rgba(0, 0, 0, 0.8);
+$shadow-text-strong: 0 0 10px #000, 0 0 28px rgba(0, 0, 0, 0.8);
+$glow: 0 0 12px rgba(0, 255, 0, 0.45);
 
 // Layout
 $layout-top-offset: 8vh;
-$layout-bottom-offset: 8vh;
 $layout-side-offset: 5vw;
-$layout-inset: 10%;
 $breakpoint-desktop: 900px;
+$breakpoint-compact: 700px; // Below this the tabs move to the bottom edge
+
+// Square launcher used for folders and shortcuts. Hover and focus invert it,
+// like the highlighted row in a text-mode menu.
+@mixin tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  height: 100%;
+  padding: 0.75rem 0.5rem;
+  border: 1px solid $color-dim;
+  background: $color-background-09;
+  color: $color-primary;
+  font-family: $font-display;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+
+  .icon {
+    flex: none;
+    width: clamp(2.25rem, 45%, 4.5rem);
+    aspect-ratio: 1;
+    background: currentColor;
+    mask: center / contain no-repeat;
+  }
+
+  .text {
+    max-width: 100%;
+    font-size: 1.375rem;
+    line-height: 1;
+    overflow-wrap: break-word;
+  }
+
+  &:hover,
+  &:focus-visible {
+    background: $color-primary;
+    color: #000;
+  }
+}
+
+// Padlock drawn in the current text colour.
+@mixin lock($size) {
+  display: inline-block;
+  flex: none;
+  width: $size;
+  height: $size;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill-rule='evenodd' d='M4 7V4h1V2h2V1h2v1h2v2h1v3h2v8H2V7zM6 7h4V4H9V3H7v1H6zM7 9v4h2V9z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}

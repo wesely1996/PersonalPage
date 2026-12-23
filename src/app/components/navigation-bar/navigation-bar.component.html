@@ -1,12 +1,29 @@
-<nav class="nav-container">
-  <button
-    routerLink="/"
-    routerLinkActive="active"
-    [routerLinkActiveOptions]="{ exact: true }"
-  >
-    HOME
-  </button>
-  <button routerLink="/codex" routerLinkActive="active">CODEX</button>
-  <button routerLink="/projects" routerLinkActive="active">PROJECTS</button>
-  <button routerLink="/archive" routerLinkActive="active">ARCHIVE</button>
-</nav>
+<header class="bar">
+  <nav class="path" aria-label="Breadcrumb">
+    <span class="host" aria-hidden="true">guest&#64;veselinovic:</span>
+    <a routerLink="/" aria-label="Home">~</a>
+    @for (crumb of crumbs(); track crumb.link) {
+    <span aria-hidden="true">/</span>
+    <a
+      [routerLink]="crumb.link"
+      [attr.aria-current]="$last ? 'page' : null"
+      >{{ crumb.label }}</a
+    >
+    }
+    <span class="sigil" aria-hidden="true">$</span>
+    <span class="cursor" aria-hidden="true"></span>
+  </nav>
+
+  <nav class="tabs" aria-label="Main">
+    <a
+      routerLink="/"
+      routerLinkActive="active"
+      ariaCurrentWhenActive="page"
+      [routerLinkActiveOptions]="{ exact: true }"
+      >Home</a
+    >
+    <a routerLink="/codex" routerLinkActive="active" ariaCurrentWhenActive="page">Codex</a>
+    <a routerLink="/projects" routerLinkActive="active" ariaCurrentWhenActive="page">Projects</a>
+    <a routerLink="/archive" routerLinkActive="active" [ariaCurrentWhenActive]="true">Archive</a>
+  </nav>
+</header>

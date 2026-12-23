@@ -1,76 +1,66 @@
 @use "styles/theme.scss" as variables;
 
-.codex-container {
-  display: flex;
-  align-items: center;
-  width: 400px;
-  height: 250px;
-  background: variables.$color-background-07;
-  border: 2px solid variables.$color-primary;
-  border-radius: 10px;
-  color: variables.$color-primary;
-  font-family: variables.$font-terminal;
-  overflow: hidden;
-  cursor: pointer;
-  transition: 0.3s;
+:host {
+  display: block;
+  container-type: inline-size;
 }
 
-.codex-container:hover {
-  box-shadow: 0px 0px 10px variables.$color-primary;
+.codex {
+  display: grid;
+  grid-template-columns: minmax(6.5rem, 38%) minmax(0, 1fr);
+  align-items: stretch;
+  height: 100%;
+  color: variables.$color-ink;
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    border-color: variables.$color-primary;
+
+    .open {
+      background: variables.$color-primary;
+      color: #000;
+    }
+  }
 }
 
 .avatar {
-  max-width: 50%;
+  width: 100%;
   height: 100%;
-  max-width: 210px;
-  max-height: 210px;
+  max-height: 20rem;
   object-fit: cover;
-  border-right: 2px solid variables.$color-primary;
+  object-position: center 20%;
+  border-right: 1px solid variables.$color-dim;
 }
 
 .text-content {
-  max-width: 50%;
-  padding: 10px;
-  text-align: left;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: clamp(0.75rem, 4cqi, 2rem);
 }
 
-h2,
-p,
-h3 {
-  margin: 5px 0;
+h1 {
+  margin: 0 0 0.75rem;
+  color: variables.$color-primary;
+  font-size: clamp(1.75rem, 9.5cqi, 4.5rem);
+  line-height: 0.85;
+  text-shadow: 0 0 14px rgba(0, 255, 0, 0.4);
 }
 
-h3 {
-  font-weight: bold;
-  font-size: variables.$font-h2-size;
-  text-shadow: 0 0 5px variables.$color-primary;
+p {
+  margin: 0 0 0.25rem;
+  font-size: clamp(0.8125rem, 2.6cqi, 1rem);
+  line-height: 1.4;
 }
 
-@media (max-width: 900px) {
-  .codex-container {
-    width: 250px;
-    height: 200px;
-  }
-
-  .text-content {
-    padding: 5px;
-  }
-
-  .avatar {
-    max-width: 50%;
-    max-height: 50%;
-    padding: 3px;
-  }
-
-  h2 {
-    font-size: variables.$font-h3-size;
-  }
-
-  h3 {
-    font-size: variables.$font-h4-size;
-  }
-
-  p {
-    font-size: variables.$font-p-size-small-screen;
-  }
+.open {
+  margin-top: 0.75rem;
+  padding: 0.3rem 0.75rem;
+  border: 1px solid variables.$color-primary;
+  color: variables.$color-primary;
+  font-family: variables.$font-display;
+  font-size: 1.375rem;
+  line-height: 1;
 }

@@ -1,35 +1,32 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideHttpClient } from '@angular/common/http';
+import {
+  HttpTestingController,
+  provideHttpClientTesting,
+} from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+
 import { GamesComponent } from './games.component';
 
 describe('GamesComponent', () => {
-  let component: GamesComponent;
-  let fixture: ComponentFixture<GamesComponent>;
-
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [GamesComponent],
+  it('shows a cover for every entry in its list', () => {
+    TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting()],
-    }).compileComponents();
-
-    fixture = TestBed.createComponent(GamesComponent);
-    component = fixture.componentInstance;
+    });
+    const fixture = TestBed.createComponent(GamesComponent);
     fixture.detectChanges();
-  });
-
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
-
-  it('should expose a genre color map', () => {
-    expect(component.genreColors).toBeTruthy();
-    expect(typeof component.genreColors).toBe('object');
-  });
-
-  it('should include expected game genres in the color map', () => {
-    expect(component.genreColors['RPG']).toBeDefined();
-    expect(component.genreColors['FPS']).toBeDefined();
-    expect(component.genreColors['Action-Adventure']).toBeDefined();
+    TestBed.inject(HttpTestingController)
+      .expectOne('json/games.json')
+      .flush([
+        { title: 'One', genre: 'Drama', score: 4 },
+        { title: 'Two', genre: 'Drama', score: 3 },
+      ]);
+    fixture.detectChanges();
+    const covers: HTMLElement[] = Array.from(
+      fixture.nativeElement.querySelectorAll('.cd-case')
+    );
+    expect(covers.map((cover) => cover.getAttribute('aria-label'))).toEqual([
+      'One',
+      'Two',
+    ]);
   });
 });

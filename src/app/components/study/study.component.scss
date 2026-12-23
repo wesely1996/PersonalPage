@@ -1,48 +1,21 @@
 @use "styles/theme.scss" as variables;
 
-$dim: #0f7a2a;
-$ink: #d8ffd8;
-$muted: #7fbf8f;
+$dim: variables.$color-dim;
+$ink: variables.$color-ink;
+$muted: variables.$color-muted;
 
 .study {
-  position: absolute;
-  top: variables.$layout-top-offset;
-  left: variables.$layout-side-offset;
-  right: variables.$layout-side-offset;
-  bottom: variables.$layout-bottom-offset;
-  padding: 2rem clamp(1rem, 4vw, 3rem);
-  background: variables.$color-background-08;
-  font-family: variables.$font-terminal;
-  color: $ink;
-  overflow-y: auto;
-  scrollbar-color: variables.$color-primary variables.$color-background;
+  background: variables.$panel-background;
 }
 
 .study-head {
   max-width: 72ch;
   margin-bottom: 2rem;
 
-  .prompt {
-    margin: 0 0 1.25rem;
-    color: $muted;
-    font-size: variables.$font-p-size;
-
-    .path {
-      color: variables.$color-primary;
-    }
-    .sigil {
-      margin: 0 0.4ch;
-    }
-    .cmd {
-      color: $ink;
-    }
-  }
-
   h1 {
     margin: 0;
     font-size: clamp(2.5rem, 7vw, 4.5rem);
     line-height: 1;
-    letter-spacing: -0.04em;
     color: variables.$color-primary;
     text-shadow: 0 0 18px rgba(0, 255, 0, 0.45);
   }
@@ -100,6 +73,7 @@ $muted: #7fbf8f;
 
 .track-title {
   display: flex;
+  font-family: variables.$font-display;
   align-items: baseline;
   justify-content: space-between;
   margin: 0 0 0.75rem;
@@ -190,9 +164,9 @@ $muted: #7fbf8f;
 }
 
 .module-title {
-  font-size: variables.$font-h3-size;
-  font-weight: variables.$font-weight-bold;
-  line-height: 1.3;
+  font-family: variables.$font-display;
+  font-size: 1.625rem;
+  line-height: 1.05;
   color: variables.$color-primary;
 }
 
@@ -261,12 +235,6 @@ $muted: #7fbf8f;
 }
 
 @media (max-width: variables.$breakpoint-desktop) {
-  .study {
-    left: 0;
-    right: 0;
-    padding: 1.5rem 1rem;
-  }
-
   .module {
     grid-template-columns: 2.5ch minmax(0, 1fr);
     gap: 0.75rem 1rem;
@@ -297,12 +265,5 @@ $muted: #7fbf8f;
 @keyframes blink {
   50% {
     opacity: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .module,
-  .cursor {
-    animation: none;
   }
 }

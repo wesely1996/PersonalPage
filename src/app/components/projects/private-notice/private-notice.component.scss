@@ -1,0 +1,87 @@
+@use "styles/theme.scss" as variables;
+
+:host {
+  position: fixed;
+  left: 50%;
+  bottom: calc(1.5rem + env(safe-area-inset-bottom));
+  z-index: 20;
+  width: min(30rem, 100vw - 2rem);
+  translate: -50% 0;
+}
+
+.pane {
+  padding: 1rem 1.25rem 1.25rem;
+  border-color: variables.$color-primary;
+  background: variables.$color-background;
+  box-shadow: variables.$glow;
+  line-height: 1.5;
+  animation: rise 0.2s ease-out;
+
+  p {
+    margin: 0.4rem 0 0;
+  }
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: variables.$color-primary;
+  font-family: variables.$font-display;
+  font-size: 1.625rem;
+  line-height: 1;
+}
+
+.lock {
+  @include variables.lock(1.25rem);
+}
+
+// Set apart from the notice itself.
+.description {
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid variables.$color-dim;
+}
+
+a {
+  color: variables.$color-primary;
+  text-underline-offset: 3px;
+}
+
+.countdown {
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: variables.$color-primary;
+  transform-origin: left;
+  animation: countdown linear forwards;
+}
+
+:host(.paused) .countdown {
+  animation-play-state: paused;
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(1rem);
+    opacity: 0;
+  }
+}
+
+@keyframes countdown {
+  to {
+    transform: scaleX(0);
+  }
+}
+
+// Clear of the tabs along the bottom edge.
+@media (max-width: variables.$breakpoint-compact) {
+  :host {
+    bottom: calc(4.25rem + env(safe-area-inset-bottom));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .countdown {
+    display: none;
+  }
+}

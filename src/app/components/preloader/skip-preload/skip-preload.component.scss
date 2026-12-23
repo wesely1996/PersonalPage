@@ -1,40 +1,29 @@
 @use "styles/theme.scss" as variables;
 
 .skip-preload {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  margin: 100px;
-  z-index: 9999;
+  position: fixed;
+  right: max(clamp(1rem, 6vw, 6rem), env(safe-area-inset-right));
+  bottom: max(clamp(1.5rem, 8vh, 6rem), env(safe-area-inset-bottom));
+  z-index: 1001;
+  min-width: 5.5rem;
+  min-height: 2.75rem;
+  border: 1px solid variables.$color-dim;
+  background: variables.$color-background;
   color: variables.$color-primary;
-  font-family: variables.$font-terminal;
-  font-size: variables.$font-h2-size;
-}
+  font-family: variables.$font-display;
+  font-size: 1.5rem;
+  cursor: pointer;
+  animation: fade-in 2s;
 
-button {
-  background: transparent;
-  color: variables.$color-primary;
-  font-family: variables.$font-terminal;
-  text-decoration: none;
-  transition: all 0.3s ease;
-  opacity: 0.8;
-  border: none;
-
-  animation: fadeIn 2s;
-
-  &:hover {
-    color: variables.$color-hover;
-    opacity: 1;
-    font-weight: bold;
-    text-shadow: 0 0 5px variables.$color-hover, 0 0 10px variables.$color-hover;
+  &:hover,
+  &:focus-visible {
+    background: variables.$color-primary;
+    color: #000;
   }
 }
 
-@keyframes fadeIn {
+@keyframes fade-in {
   from {
     opacity: 0;
-  }
-  to {
-    opacity: 1;
   }
 }

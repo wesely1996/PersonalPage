@@ -1,45 +1,87 @@
 @use "styles/theme.scss" as variables;
 
-.article-content {
-  font-family: variables.$font-terminal;
-  padding: 1rem;
-  color: #e0e0e0;
-
-  h1,
-  h2,
-  h3,
-  h4 {
-    color: variables.$color-primary;
-    border-bottom: 1px solid #333;
+// The body is injected as HTML, so emulated scoping cannot reach it;
+// everything is namespaced under app-article instead.
+app-article {
+  .article-content,
+  .article-error {
+    max-width: 78ch;
+    margin: 0 auto;
+    padding: clamp(1rem, 3vw, 2.5rem);
+    line-height: 1.65;
+    overflow-wrap: break-word;
   }
 
-  a {
-    color: rgba(255, 0, 0, 0.6);
-    text-decoration: underline;
+  .article-error {
+    color: variables.$color-error-red;
   }
 
-  code {
-    background: #222;
-    padding: 2px 4px;
-    border-radius: 4px;
-    font-family: monospace;
-  }
+  .article-content {
+    h1,
+    h2,
+    h3,
+    h4 {
+      margin: 2rem 0 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid variables.$color-dim;
+      color: variables.$color-primary;
+    }
 
-  pre {
-    background: #111;
-    padding: 1rem;
-    overflow: auto;
-    border-radius: 5px;
-  }
+    > :first-child {
+      margin-top: 0;
+    }
 
-  blockquote {
-    border-left: 4px solid #555;
-    padding-left: 1rem;
-    color: #aaa;
-  }
+    a {
+      color: variables.$color-primary;
+      text-underline-offset: 3px;
+    }
 
-  ul,
-  ol {
-    padding-left: 2rem;
+    img {
+      max-width: 100%;
+      height: auto;
+    }
+
+    code {
+      padding: 0.1em 0.35em;
+      background: variables.$color-panel;
+      color: variables.$color-primary;
+      font-size: 0.9em;
+    }
+
+    pre {
+      padding: 1rem;
+      overflow-x: auto;
+      border: 1px solid variables.$color-dim;
+
+      code {
+        padding: 0;
+        background: none;
+      }
+    }
+
+    blockquote {
+      margin-inline: 0;
+      padding-left: 1rem;
+      border-left: 3px solid variables.$color-dim;
+      color: variables.$color-muted;
+    }
+
+    ul,
+    ol {
+      padding-left: 1.75rem;
+    }
+
+    table {
+      display: block;
+      overflow-x: auto;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      padding: 0.4rem 0.75rem;
+      border: 1px solid variables.$color-dim;
+      text-align: left;
+    }
   }
 }

@@ -1,73 +1,131 @@
 @use "styles/theme.scss" as variables;
 
-.nav-container {
-  position: fixed;
-  top: 20px;
-  left: 50%;
-  transform: translateX(-50%);
+:host {
+  display: contents;
+}
+
+.bar {
+  grid-row: 1;
+  z-index: 10;
   display: flex;
-  gap: 3rem;
-  padding: 5px 15px;
-  z-index: 100;
-  background: variables.$color-background-09;
-  border-radius: 15%;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-inline: max(1rem, env(safe-area-inset-left))
+    max(1rem, env(safe-area-inset-right));
+  border-bottom: 1px solid variables.$color-dim;
+  background: variables.$color-background;
+  font-family: variables.$font-display;
+  font-size: 1.375rem;
+  line-height: 1;
 }
 
-button {
-  background: transparent;
+a {
   color: variables.$color-primary;
-  font-family: variables.$font-terminal;
-  font-size: 1.5rem;
   text-decoration: none;
-  position: relative;
-  transition: all 0.3s ease;
-  opacity: 0.8;
-  border: none;
+}
 
-  &::after {
-    content: "";
-    position: absolute;
-    bottom: 0;
-    left: 50%;
-    width: 0;
-    height: 1px;
-    background: variables.$color-primary;
-    transition: width 0.3s ease, left 0.3s ease;
-  }
+.path {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 2.75rem;
+  color: variables.$color-muted;
+  white-space: nowrap;
 
-  &:hover {
-    color: variables.$color-hover;
-    opacity: 1;
-    font-weight: bold;
-    text-shadow: 0 0 5px variables.$color-hover, 0 0 10px variables.$color-hover;
+  a {
+    padding: 0.4rem 0;
 
-    &::after {
-      width: 100%;
-      left: 0;
-    }
-  }
-
-  &:active {
-    transform: scale(0.95);
-  }
-
-  &.active {
-    color: variables.$color-active;
-
-    &::after {
-      width: 100%;
-      left: 0;
+    &:hover {
+      text-decoration: underline;
     }
   }
 }
 
-@media (max-width: 900px) {
-  .nav-container {
-    gap: 1rem;
+.sigil {
+  margin-right: 0.6ch;
+}
+
+.cursor {
+  width: 1ch;
+  height: 1em;
+  background: variables.$color-primary;
+  animation: blink 1.1s steps(1) infinite;
+}
+
+.tabs {
+  display: flex;
+
+  a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    padding-inline: 1.25rem;
+
+    &:hover {
+      background: variables.$color-panel;
+    }
+
+    &.active {
+      background: variables.$color-primary;
+      color: #000;
+    }
+
+    &:focus-visible {
+      outline-offset: -4px;
+    }
+
+    &.active:focus-visible {
+      outline-color: #000;
+    }
+  }
+}
+
+// Phones: path stays on top, tabs drop to the bottom edge within thumb reach.
+@media (max-width: variables.$breakpoint-compact) {
+  .bar {
+    display: contents;
   }
 
-  button {
-    font-size: 0.9rem;
-    font-weight: bold;
+  .path,
+  .tabs {
+    z-index: 10;
+    background: variables.$color-background;
+    font-family: variables.$font-display;
+    font-size: 1.25rem;
+    line-height: 1;
+  }
+
+  .path {
+    grid-row: 1;
+    min-height: 2.5rem;
+    padding-inline: 0.875rem;
+    padding-top: env(safe-area-inset-top);
+    border-bottom: 1px solid variables.$color-dim;
+  }
+
+  .tabs {
+    grid-row: 3;
+    padding-bottom: env(safe-area-inset-bottom);
+    border-top: 1px solid variables.$color-dim;
+
+    a {
+      flex: 1;
+      min-height: 3.25rem;
+      padding-inline: 0.25rem;
+    }
+  }
+}
+
+@media (max-width: 360px) {
+  .host {
+    display: none;
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
   }
 }

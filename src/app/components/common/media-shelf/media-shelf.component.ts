@@ -1,101 +1,84 @@
-import { CommonModule } from '@angular/common';
-import { Component, ElementRef, HostListener, Input, OnInit, ViewChild } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  OnInit,
+  inject,
+  input,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { rootFontSize } from '../../../helpers/root-font-size';
+import { CrtIntroComponent } from '../crt-intro/crt-intro.component';
+import { MediaDetailsComponent } from '../media-details/media-details.component';
+import { MediaItem, byScore } from '../media-item';
+import { MediaPosterComponent } from '../media-poster/media-poster.component';
+import { LoadingGateComponent } from '../loading-gate/loading-gate.component';
 
-export type MediaKind = 'movie' | 'tv' | 'game';
-
-export type MediaStatus = {
-  type: string;
-};
-
-export type MediaItem = {
-  title: string;
-  genre?: string;
-  platform?: string;
-  score: number;
-  year?: number;
-  synopsis?: string;
-  director?: string;
-  creator?: string;
-  seasons?: number;
-  studio?: string;
-  hours?: number;
-  status?: MediaStatus;
-  link?: string;
-};
-
-type IntroPhase = 'glitch' | 'black' | 'crt' | 'ready';
-
-const CASE_COLOR_FALLBACK = '#555555';
-
-const CASE_WIDTH_REM = 5.2;
-
-// Typical vertical scrollbar width; subtracted unconditionally so packing
-// stays consistent whether or not the scrollbar happens to be visible yet.
-const SCROLLBAR_WIDTH_PX = 17;
+const CASE_WIDTH_REM = 7.75;
 
 @Component({
   selector: 'app-media-shelf',
-  standalone: true,
-  imports: [CommonModule],
+  imports: [
+    CrtIntroComponent,
+    LoadingGateComponent,
+    MediaDetailsComponent,
+    MediaPosterComponent,
+  ],
   templateUrl: './media-shelf.component.html',
-  styleUrls: ['./media-shelf.component.scss'],
+  styleUrl: './media-shelf.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '(window:resize)': 'onResize()' },
 })
 export class MediaShelfComponent implements OnInit {
-  @Input() dataUrl!: string;
-  @Input() introWord = 'MEDIA';
-  @Input() kind: MediaKind = 'movie';
-  @Input() colorMap: Record<string, string> = {};
+  readonly dataUrl = input.required<string>();
+  readonly introWord = input('MEDIA');
 
   private allItems: MediaItem[] = [];
-  shelves: MediaItem[][] = [];
-  selectedItem: MediaItem | null = null;
-  introPhase: IntroPhase = 'glitch';
+  readonly shelves = signal<MediaItem[][]>([]);
+  readonly selectedItem = signal<MediaItem | null>(null);
+  readonly loadFailed = signal(false);
+  readonly loading = signal(true);
 
-  @ViewChild('shelfScroll') private shelfScrollRef?: ElementRef<HTMLDivElement>;
-
-  constructor(private http: HttpClient) {}
+  private readonly shelfScroll =
+    viewChild.required<ElementRef<HTMLElement>>('shelfScroll');
+  private readonly http = inject(HttpClient);
 
   ngOnInit() {
     this.loadItems();
-    this.runIntro();
   }
 
-  @HostListener('window:resize')
   onResize() {
     this.buildShelves();
   }
 
   private loadItems() {
-    this.http.get<MediaItem[]>(this.dataUrl).subscribe({
+    this.http.get<MediaItem[]>(this.dataUrl()).subscribe({
       next: (items) => {
-        this.allItems = [...items].sort(
-          (a, b) => b.score - a.score || a.title.localeCompare(b.title)
-        );
+        this.allItems = [...items].sort(byScore);
         this.buildShelves();
       },
       error: () => {
-        this.shelves = [];
+        this.loadFailed.set(true);
+        this.loading.set(false);
       },
     });
   }
 
   private buildShelves() {
-    if (!this.allItems.length) {
-      this.shelves = [];
-      return;
-    }
-    this.shelves = this.packShelves(this.allItems);
+    this.shelves.set(this.packShelves(this.allItems));
+    this.loading.set(false);
   }
 
   // Greedily pack items onto each shelf based on a fixed CD case width, so a
   // row never overflows into a wrapped second line and is filled as much as
   // possible.
   private packShelves(items: MediaItem[]): MediaItem[][] {
-    const remPx = 16;
+    const remPx = rootFontSize();
     const gap = 0.5 * remPx;
-    const shelfPadding = remPx; // 0.5rem on each side of .shelf
-    const available = this.availableShelfWidth(remPx, shelfPadding);
+    const shelfPadding = 2.5 * remPx; // 1.25rem on each side of .shelf
+    const available = this.availableShelfWidth(shelfPadding);
     const caseWidth = CASE_WIDTH_REM * remPx;
 
     const shelves: MediaItem[][] = [];
@@ -123,68 +106,20 @@ export class MediaShelfComponent implements OnInit {
     return shelves;
   }
 
-  // Measure the real content width of .shelf-scroll rather than estimating
-  // from the viewport: this captures the exact resolved padding (including
-  // the 5vw side padding) and excludes the scrollbar, so packed shelves
-  // match the actual rendered width at any breakpoint or zoom level.
-  private availableShelfWidth(remPx: number, shelfPadding: number): number {
-    const scrollEl = this.shelfScrollRef?.nativeElement;
-    if (scrollEl) {
-      const style = getComputedStyle(scrollEl);
-      const paddingX = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
-      return scrollEl.clientWidth - paddingX - shelfPadding - SCROLLBAR_WIDTH_PX;
-    }
-
-    const width = document.documentElement.clientWidth || window.innerWidth;
-    const isMobile = width <= 900;
-    const sidePadding = isMobile ? remPx : width * 0.05;
-    return width - sidePadding * 2 - shelfPadding;
-  }
-
-  private runIntro() {
-    const prefersReducedMotion = window.matchMedia(
-      '(prefers-reduced-motion: reduce)'
-    ).matches;
-
-    if (prefersReducedMotion) {
-      this.introPhase = 'ready';
-      return;
-    }
-
-    this.introPhase = 'glitch';
-    setTimeout(() => {
-      this.introPhase = 'black';
-      setTimeout(() => {
-        this.introPhase = 'crt';
-        setTimeout(() => {
-          this.introPhase = 'ready';
-        }, 900);
-      }, 400);
-    }, 700);
-  }
-
-  caseColor(item: MediaItem): string {
-    const key = item.genre ?? item.platform ?? '';
-    return this.colorMap[key] ?? CASE_COLOR_FALLBACK;
-  }
-
-  stars(score: number): boolean[] {
-    const safe = Math.max(0, Math.min(5, Math.round(score)));
-    return Array.from({ length: 5 }, (_, i) => i < safe);
+  // Measured from the rendered element, so it holds at any breakpoint, zoom
+  // level or root font size.
+  private availableShelfWidth(shelfPadding: number): number {
+    const el = this.shelfScroll().nativeElement;
+    const style = getComputedStyle(el);
+    const paddingX = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+    return el.clientWidth - paddingX - shelfPadding;
   }
 
   openCase(item: MediaItem) {
-    this.selectedItem = item;
+    this.selectedItem.set(item);
   }
 
   closeCase() {
-    this.selectedItem = null;
-  }
-
-  @HostListener('document:keydown.escape')
-  onEscape() {
-    if (this.selectedItem) {
-      this.closeCase();
-    }
+    this.selectedItem.set(null);
   }
 }

@@ -1,9 +1,9 @@
-<div class="codex-container" routerLink="/codex">
-  <img [src]="avatarUrl" alt="Avatar" class="avatar" />
+<a class="pane codex" routerLink="/codex">
+  <img [src]="avatarUrl" alt="" class="avatar" />
   <div class="text-content">
-    <h2>{{ name }}</h2>
+    <h1>{{ name }}</h1>
     <p>{{ title }}</p>
     <p>{{ degree }}</p>
-    <h3>CODEX</h3>
+    <span class="open">Open codex</span>
   </div>
-</div>
+</a>

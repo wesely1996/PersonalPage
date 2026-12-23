@@ -1,10 +1,10 @@
-<app-pdf-viewer
-  class="absolute-position top-8vh"
-  [pdfUrl]="pdfUrl"
-></app-pdf-viewer>
+<h1 class="visually-hidden">Codex</h1>
+<app-pdf-viewer [pdfUrl]="pdfUrl" (settled)="revealed.set(true)" />
 
-<div class="reveal-mask">
-  @for (box of grid; track box) {
-  <div class="reveal-box" [style.animation-delay.ms]="box.delay"></div>
+@if (revealed()) {
+<div class="reveal-mask" aria-hidden="true">
+  @for (delay of delays; track delay) {
+  <div class="reveal-box" [style.animation-delay.ms]="delay"></div>
   }
 </div>
+}

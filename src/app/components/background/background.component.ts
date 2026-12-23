@@ -1,12 +1,12 @@
-import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, Input, OnChanges, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatrixBackgroundComponent } from './matrix-background/matrix-background.component';
 
 @Component({
   selector: 'app-background',
-  standalone: true,
   templateUrl: './background.component.html',
   imports: [CommonModule, MatrixBackgroundComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./background.component.scss'],
 })
 export class BackgroundComponent implements OnChanges {

@@ -1,0 +1,7 @@
+@if (!ready()) {
+<div class="loader" role="status">
+  <p>Loading {{ label() }}</p>
+  <span class="bar" aria-hidden="true"><span class="fill"></span></span>
+</div>
+}
+<div #content class="content" [class.waiting]="!ready()"><ng-content /></div>

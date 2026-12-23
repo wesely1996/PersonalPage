@@ -1,17 +1,16 @@
-import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-codex-shortcut',
-  standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [RouterLink],
   templateUrl: './codex-shortcut.component.html',
-  styleUrls: ['./codex-shortcut.component.scss'],
+  styleUrl: './codex-shortcut.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CodexShortcutComponent {
-  avatarUrl: string = 'images/avatar.png';
-  name: string = 'Nikola Veselinović';
-  title: string = 'Software Development Engineer';
-  degree: string = 'Bachelor in Computer Science';
+  readonly avatarUrl = 'images/avatar.png';
+  readonly name = 'Nikola Veselinović';
+  readonly title = 'Software Development Engineer';
+  readonly degree = 'Bachelor in Computer Science';
 }

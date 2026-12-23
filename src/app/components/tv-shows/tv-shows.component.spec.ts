@@ -1,35 +1,32 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideHttpClient } from '@angular/common/http';
+import {
+  HttpTestingController,
+  provideHttpClientTesting,
+} from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+
 import { TvShowsComponent } from './tv-shows.component';
 
 describe('TvShowsComponent', () => {
-  let component: TvShowsComponent;
-  let fixture: ComponentFixture<TvShowsComponent>;
-
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [TvShowsComponent],
+  it('shows a cover for every entry in its list', () => {
+    TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting()],
-    }).compileComponents();
-
-    fixture = TestBed.createComponent(TvShowsComponent);
-    component = fixture.componentInstance;
+    });
+    const fixture = TestBed.createComponent(TvShowsComponent);
     fixture.detectChanges();
-  });
-
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
-
-  it('should expose a genre color map', () => {
-    expect(component.genreColors).toBeTruthy();
-    expect(typeof component.genreColors).toBe('object');
-  });
-
-  it('should include expected TV genres in the color map', () => {
-    expect(component.genreColors['Drama']).toBeDefined();
-    expect(component.genreColors['Crime']).toBeDefined();
-    expect(component.genreColors['Sci-Fi']).toBeDefined();
+    TestBed.inject(HttpTestingController)
+      .expectOne('json/tv-shows.json')
+      .flush([
+        { title: 'One', genre: 'Drama', score: 4 },
+        { title: 'Two', genre: 'Drama', score: 3 },
+      ]);
+    fixture.detectChanges();
+    const covers: HTMLElement[] = Array.from(
+      fixture.nativeElement.querySelectorAll('.poster')
+    );
+    expect(covers.map((cover) => cover.getAttribute('aria-label'))).toEqual([
+      'One',
+      'Two',
+    ]);
   });
 });

@@ -1,4 +1,5 @@
 import {
+  ChangeDetectorRef,
   Component,
   ElementRef,
   Input,
@@ -7,6 +8,8 @@ import {
   SimpleChanges,
   ViewChild,
   ViewEncapsulation,
+  inject,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { Subscription } from 'rxjs';
@@ -18,14 +21,16 @@ import {
 
 // How far below the top of the viewport a heading counts as "current".
 const ACTIVE_OFFSET_PX = 96;
+import { LoadingGateComponent } from '../../common/loading-gate/loading-gate.component';
 
 @Component({
   selector: 'app-study-article',
-  standalone: true,
+  imports: [LoadingGateComponent],
   templateUrl: './study-article.component.html',
   styleUrl: './study-article.component.scss',
   // Rendered markdown is injected via innerHTML, so styles must not be
   // emulated-scoped; every rule is namespaced under .study-reader instead.
+  changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
 })
 export class StudyArticleComponent implements OnChanges, OnDestroy {
@@ -42,6 +47,7 @@ export class StudyArticleComponent implements OnChanges, OnDestroy {
   error: string | null = null;
 
   private sub?: Subscription;
+  private readonly changes = inject(ChangeDetectorRef);
 
   constructor(
     private readonly study: StudyService,
@@ -93,6 +99,7 @@ export class StudyArticleComponent implements OnChanges, OnDestroy {
         this.html = this.sanitizer.bypassSecurityTrustHtml(rendered.html);
         this.toc = rendered.toc;
         this.loading = false;
+        this.changes.markForCheck();
         setTimeout(() => {
           if (this.scroller) {
             this.scroller.nativeElement.scrollTop = 0;
@@ -104,6 +111,7 @@ export class StudyArticleComponent implements OnChanges, OnDestroy {
         this.error =
           'This module could not be loaded. Check your connection and open it again.';
         this.loading = false;
+        this.changes.markForCheck();
       },
     });
   }
@@ -140,6 +148,7 @@ export class StudyArticleComponent implements OnChanges, OnDestroy {
       }
     }
     this.activeId = current;
+    this.changes.markForCheck();
   }
 
   goTo(id: string) {

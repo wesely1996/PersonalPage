@@ -1,13 +1,11 @@
-import { Component, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 @Component({
   selector: 'app-archive-selection-button',
-  standalone: true,
-  imports: [],
   templateUrl: './archive-selection-button.component.html',
   styleUrl: './archive-selection-button.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ArchiveSelectionButtonComponent {
-  @Input() label: string = '';
+  readonly label = input('');
 }
-

@@ -1,11 +1,8 @@
-<div class="folder-button">
-  <img
-    src="icons/project-folder-icon.png"
-    alt="Folder Icon"
-    class="folder-icon"
-  />
-  <span class="text"> {{ projectName }} </span>
-  <span class="text date">
-    {{ startDate ? startDate : "" }}{{ endDate ? " - " + endDate : " - NOW" }}
-  </span>
-</div>
+<button type="button" class="folder-button">
+  <span class="icon"></span>
+  <span class="text">{{ projectName() }}</span>
+  <span class="date">{{ years() }}</span>
+  @if (locked()) {
+  <span class="lock" role="img" aria-label="Private"></span>
+  }
+</button>

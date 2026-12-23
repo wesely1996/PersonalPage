@@ -1,1 +1,9 @@
-<iframe [src]="safeUrl" width="100%" height="100%" frameborder="0"></iframe>
+<app-loading-gate label="page" [pending]="!loaded()" [maxWaitMs]="15000">
+  <iframe
+    #frame
+    [src]="safeUrl()"
+    [title]="address()"
+    (load)="onLoad(frame)"
+  ></iframe>
+</app-loading-gate>
+<a [href]="address()" target="_blank" rel="noopener">Open in a new tab</a>

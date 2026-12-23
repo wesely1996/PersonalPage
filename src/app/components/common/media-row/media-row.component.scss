@@ -1,0 +1,100 @@
+@use "styles/theme.scss" as variables;
+
+:host {
+  display: block;
+  margin-top: 1.25rem;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 2.75rem;
+  padding-inline: var(--gutter, 1rem);
+}
+
+h2 {
+  margin: 0;
+  color: variables.$color-primary;
+  font-size: 1.75rem;
+}
+
+.arrows {
+  display: flex;
+  gap: 0.25rem;
+
+  button {
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid variables.$color-dim;
+    background: variables.$color-background;
+    color: variables.$color-primary;
+    font-family: variables.$font-display;
+    font-size: 1.5rem;
+    cursor: pointer;
+
+    &:hover:not(:disabled),
+    &:focus-visible {
+      background: variables.$color-primary;
+      color: #000;
+    }
+
+    &:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+  }
+}
+
+// Fingers swipe the strip itself.
+@media (pointer: coarse) {
+  .arrows {
+    display: none;
+  }
+}
+
+.strip {
+  display: flex;
+  gap: 0.6rem;
+  margin: 0;
+  // Room for a poster to grow on hover without being cut off.
+  padding: 0.75rem var(--gutter, 1rem);
+  overflow-x: auto;
+  scroll-padding-inline: var(--gutter, 1rem);
+  scroll-snap-type: x proximity;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  list-style: none;
+}
+
+li {
+  flex: none;
+  // A sliver of the next poster shows that there is more to the side.
+  width: clamp(7.5rem, 15.5vw, 12.5rem);
+  scroll-snap-align: start;
+}
+
+.poster {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+  &:hover,
+  &:focus-visible {
+    position: relative;
+    z-index: 1;
+    outline: 2px solid variables.$color-primary;
+    transform: scale(1.06);
+    box-shadow: variables.$glow;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .strip {
+    scroll-behavior: auto;
+  }
+}

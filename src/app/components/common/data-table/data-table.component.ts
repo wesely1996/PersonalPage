@@ -1,5 +1,5 @@
-import { CommonModule } from '@angular/common';
-import { Component, Input } from '@angular/core';
+
+import { ChangeDetectorRef, inject, Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { GoogleSheetsService } from '../../../services/google-sheets/google-sheets-service.service';
 import { SearchInputComponent } from '../search-input/search-input.component';
 
@@ -8,9 +8,9 @@ type SortDirection = 'asc' | 'desc' | null;
 
 @Component({
   selector: 'app-data-table',
-  standalone: true,
-  imports: [CommonModule, SearchInputComponent],
+  imports: [SearchInputComponent],
   templateUrl: './data-table.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './data-table.component.scss',
 })
 export class DataTableComponent {
@@ -26,6 +26,8 @@ export class DataTableComponent {
   sortKey: string | null = null;
   sortDirection: SortDirection = null;
 
+  private readonly changes = inject(ChangeDetectorRef);
+
   constructor(private sheets: GoogleSheetsService) {}
 
   ngOnInit() {
@@ -35,6 +37,7 @@ export class DataTableComponent {
       .then((data: Row[] | unknown) => {
         this.rows = Array.isArray(data) ? data : [];
         this.applyFilter();
+        this.changes.markForCheck();
       })
       .catch(() => {
         this.rows = [];

@@ -1,26 +1,22 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { PdfViewerComponent } from '../pdf-viewer/pdf-viewer.component';
 import { environment } from '../../../environments/environment';
 
+const BOX_COUNT = 100;
+const REVEAL_MS = 2000;
+
 @Component({
   selector: 'app-codex',
-  standalone: true,
   templateUrl: './codex.component.html',
   styleUrl: './codex.component.scss',
   imports: [PdfViewerComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class CodexComponent implements OnInit {
-  grid: { delay: number }[] = [];
-  rows = 10;
-  cols = 10;
-  totalDuration = 2000;
-  pdfUrl = environment.codexPdfUrl;
-
-  ngOnInit(): void {
-    const boxCount = this.rows * this.cols;
-    for (let i = 0; i < boxCount; i++) {
-      const delay = (i / boxCount) * this.totalDuration;
-      this.grid.push({ delay });
-    }
-  }
+export class CodexComponent {
+  readonly pdfUrl = environment.codexPdfUrl;
+  readonly revealed = signal(false);
+  readonly delays = Array.from(
+    { length: BOX_COUNT },
+    (_, i) => (i / BOX_COUNT) * REVEAL_MS
+  );
 }

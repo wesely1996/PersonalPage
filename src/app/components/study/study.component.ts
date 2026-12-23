@@ -1,6 +1,15 @@
-import { Component, ElementRef, OnInit, QueryList, ViewChildren } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  OnInit,
+  inject,
+  signal,
+  viewChildren,
+} from '@angular/core';
 import { TerminalDialogComponent } from '../terminal-dialog/terminal-dialog.component';
 import { StudyService, StudyTopic } from '../../services/study/study.service';
+import { LoadingGateComponent } from '../common/loading-gate/loading-gate.component';
 
 export interface StudyTrack {
   readonly name: string;
@@ -26,59 +35,43 @@ export function groupByTrack(topics: readonly StudyTopic[]): StudyTrack[] {
 
 @Component({
   selector: 'app-study',
-  standalone: true,
-  imports: [TerminalDialogComponent],
+  imports: [LoadingGateComponent, TerminalDialogComponent],
   templateUrl: './study.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './study.component.scss',
 })
 export class StudyComponent implements OnInit {
-  topics: StudyTopic[] = [];
-  tracks: StudyTrack[] = [];
-  selected: StudyTopic | null = null;
-  loading = true;
-  error: string | null = null;
+  readonly tracks = signal<readonly StudyTrack[]>([]);
+  readonly selected = signal<StudyTopic | null>(null);
+  readonly loading = signal(true);
+  readonly error = signal<string | null>(null);
 
-  @ViewChildren('moduleButton')
-  private moduleButtons?: QueryList<ElementRef<HTMLButtonElement>>;
-
-  private lastFocused = 0;
-
-  constructor(private readonly study: StudyService) {}
+  private readonly moduleButtons =
+    viewChildren<ElementRef<HTMLButtonElement>>('moduleButton');
+  private readonly study = inject(StudyService);
 
   ngOnInit() {
     this.study.getTopics().subscribe({
       next: (topics) => {
         // Keep tracks contiguous so the flat index used for keyboard
         // navigation matches the on-screen order.
-        this.tracks = groupByTrack(topics);
-        this.topics = this.tracks.flatMap((t) => t.topics);
-        this.loading = false;
+        this.tracks.set(groupByTrack(topics));
+        this.loading.set(false);
       },
       error: () => {
-        this.error = 'Could not load the study modules. Check your connection and reload the page.';
-        this.loading = false;
+        this.error.set(
+          'Could not load the study modules. Check your connection and reload the page.'
+        );
+        this.loading.set(false);
       },
     });
-  }
-
-  open(topic: StudyTopic, index: number) {
-    this.lastFocused = index;
-    this.selected = topic;
-  }
-
-  close() {
-    this.selected = null;
-    // Return focus to the module that was open, like a TUI returning to its menu.
-    setTimeout(() =>
-      this.moduleButtons?.get(this.lastFocused)?.nativeElement.focus()
-    );
   }
 
   onMenuKeydown(event: KeyboardEvent, index: number) {
     if (event.ctrlKey || event.metaKey || event.altKey) {
       return;
     }
-    const count = this.topics.length;
+    const count = this.moduleButtons().length;
     let next: number | null = null;
     switch (event.key) {
       case 'ArrowDown':
@@ -98,7 +91,7 @@ export class StudyComponent implements OnInit {
     }
     if (next !== null) {
       event.preventDefault();
-      this.moduleButtons?.get(next)?.nativeElement.focus();
+      this.moduleButtons()[next]?.nativeElement.focus();
     }
   }
 

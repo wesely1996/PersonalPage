@@ -40,10 +40,9 @@ describe('ArchiveComponent', () => {
     expect(hrefs).toContain('/archive/study');
   });
 
-  it('should render the container with a single scrollable row', () => {
-    const container: HTMLElement = fixture.nativeElement.querySelector('.archive-component-container');
-    const styles = getComputedStyle(container);
-    expect(styles.flexWrap).toBe('nowrap');
-    expect(styles.overflowX).toBe('auto');
+  it('keeps every section on screen instead of scrolling sideways', () => {
+    fixture.nativeElement.style.cssText = 'display: block; width: 320px';
+    const grid: HTMLElement = fixture.nativeElement.querySelector('.archive-grid');
+    expect(grid.scrollWidth).toBeLessThanOrEqual(grid.clientWidth);
   });
 });

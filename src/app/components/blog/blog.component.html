@@ -1,31 +1,28 @@
-<div class="blog">
-  <div class="blog-search">
-    <app-search-input
-      [placeholder]="'Search posts by title or content...'"
-      [value]="query"
-      (valueChange)="applyFilter($event)"
-    ></app-search-input>
-  </div>
+<app-loading-gate label="blog posts" [pending]="loading()">
+<section class="page">
+  <h1 class="visually-hidden">Blog</h1>
+  <app-search-input
+    placeholder="Search posts by title or content"
+    [value]="query()"
+    (valueChange)="query.set($event)"
+  />
 
-  <div class="blog-body">
-    <div class="state" *ngIf="loading">Loading blog posts...</div>
-    <div class="state error" *ngIf="!loading && error">{{ error }}</div>
-    <div class="state" *ngIf="!loading && !error && posts.length === 0">
-      No posts available yet.
-    </div>
-    <div
-      class="state"
-      *ngIf="!loading && !error && posts.length && filtered.length === 0"
-    >
-      No posts match your search.
-    </div>
-
-    <div class="blog-grid" *ngIf="!loading && !error && filtered.length">
-      <article class="blog-card" *ngFor="let post of filtered">
-        <h2 class="blog-title">{{ post.title }}</h2>
-        <div class="blog-date">{{ post.displayDate }}</div>
-        <div class="blog-content" [innerHTML]="post.html"></div>
-      </article>
-    </div>
+  @if (error()) {
+  <p class="state error">{{ error() }}</p>
+  } @else if (!posts().length) {
+  <p class="state">No posts available yet.</p>
+  } @else if (!filtered().length) {
+  <p class="state">No posts match your search.</p>
+  } @else {
+  <div class="blog-grid">
+    @for (post of filtered(); track post.id || post.title) {
+    <article class="pane blog-card">
+      <h2 class="blog-title">{{ post.title }}</h2>
+      <div class="blog-date">{{ post.displayDate }}</div>
+      <div class="blog-content" [innerHTML]="post.html"></div>
+    </article>
+    }
   </div>
-</div>
+  }
+</section>
+</app-loading-gate>
