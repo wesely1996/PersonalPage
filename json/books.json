@@ -2,6 +2,7 @@
   {
     "title": "1984",
     "author": "George Orwell",
+    "pages": 328,
     "genre": "Dystopian",
     "score": 5,
     "year": 1949,
@@ -13,6 +14,7 @@
   {
     "title": "Animal Farm",
     "author": "George Orwell",
+    "pages": 112,
     "genre": "Dystopian",
     "score": 4,
     "year": 1945,
@@ -22,6 +24,7 @@
   {
     "title": "Brave New World",
     "author": "Aldous Huxley",
+    "pages": 268,
     "genre": "Dystopian",
     "score": 5,
     "year": 1932,
@@ -31,6 +34,7 @@
   {
     "title": "The Hobbit",
     "author": "J.R.R. Tolkien",
+    "pages": 310,
     "genre": "Fantasy",
     "score": 4,
     "year": 1937,
@@ -42,6 +46,7 @@
   {
     "title": "The Fellowship of the Ring",
     "author": "J.R.R. Tolkien",
+    "pages": 423,
     "genre": "Fantasy",
     "score": 5,
     "year": 1954,
@@ -51,6 +56,7 @@
   {
     "title": "The Two Towers",
     "author": "J.R.R. Tolkien",
+    "pages": 352,
     "genre": "Fantasy",
     "score": 5,
     "year": 1954,
@@ -60,6 +66,7 @@
   {
     "title": "The Return of the King",
     "author": "J.R.R. Tolkien",
+    "pages": 416,
     "genre": "Fantasy",
     "score": 5,
     "year": 1955,
@@ -69,6 +76,7 @@
   {
     "title": "Harry Potter and the Sorcerer's Stone",
     "author": "J.K. Rowling",
+    "pages": 309,
     "genre": "Fantasy",
     "score": 5,
     "year": 1997,
@@ -78,6 +86,7 @@
   {
     "title": "Harry Potter and the Chamber of Secrets",
     "author": "J.K. Rowling",
+    "pages": 341,
     "genre": "Fantasy",
     "score": 4,
     "year": 1998,
@@ -87,6 +96,7 @@
   {
     "title": "Harry Potter and the Prisoner of Azkaban",
     "author": "J.K. Rowling",
+    "pages": 435,
     "genre": "Fantasy",
     "score": 5,
     "year": 1999,
@@ -96,6 +106,7 @@
   {
     "title": "The Lion, the Witch and the Wardrobe",
     "author": "C.S. Lewis",
+    "pages": 208,
     "genre": "Fantasy",
     "score": 4,
     "year": 1950,
@@ -105,6 +116,7 @@
   {
     "title": "A Game of Thrones",
     "author": "George R.R. Martin",
+    "pages": 694,
     "genre": "Fantasy",
     "score": 5,
     "year": 1996,
@@ -114,6 +126,7 @@
   {
     "title": "The Name of the Wind",
     "author": "Patrick Rothfuss",
+    "pages": 662,
     "genre": "Fantasy",
     "score": 4,
     "year": 2007,
@@ -123,6 +136,7 @@
   {
     "title": "American Gods",
     "author": "Neil Gaiman",
+    "pages": 465,
     "genre": "Fantasy",
     "score": 4,
     "year": 2001,
@@ -132,6 +146,7 @@
   {
     "title": "Good Omens",
     "author": "Terry Pratchett & Neil Gaiman",
+    "pages": 400,
     "genre": "Fantasy",
     "score": 4,
     "year": 1990,
@@ -141,6 +156,7 @@
   {
     "title": "The Catcher in the Rye",
     "author": "J.D. Salinger",
+    "pages": 234,
     "genre": "Fiction",
     "score": 4,
     "year": 1951,
@@ -150,6 +166,7 @@
   {
     "title": "To Kill a Mockingbird",
     "author": "Harper Lee",
+    "pages": 324,
     "genre": "Fiction",
     "score": 5,
     "year": 1960,
@@ -159,6 +176,7 @@
   {
     "title": "Of Mice and Men",
     "author": "John Steinbeck",
+    "pages": 112,
     "genre": "Fiction",
     "score": 4,
     "year": 1937,
@@ -168,6 +186,7 @@
   {
     "title": "The Grapes of Wrath",
     "author": "John Steinbeck",
+    "pages": 464,
     "genre": "Fiction",
     "score": 5,
     "year": 1939,
@@ -177,6 +196,7 @@
   {
     "title": "Gone with the Wind",
     "author": "Margaret Mitchell",
+    "pages": 1037,
     "genre": "Fiction",
     "score": 4,
     "year": 1936,
@@ -186,6 +206,7 @@
   {
     "title": "The Old Man and the Sea",
     "author": "Ernest Hemingway",
+    "pages": 127,
     "genre": "Fiction",
     "score": 4,
     "year": 1952,
@@ -195,6 +216,7 @@
   {
     "title": "One Hundred Years of Solitude",
     "author": "Gabriel Garcia Marquez",
+    "pages": 417,
     "genre": "Fiction",
     "score": 5,
     "year": 1967,
@@ -204,6 +226,7 @@
   {
     "title": "Lord of the Flies",
     "author": "William Golding",
+    "pages": 224,
     "genre": "Fiction",
     "score": 4,
     "year": 1954,
@@ -213,6 +236,7 @@
   {
     "title": "Catch-22",
     "author": "Joseph Heller",
+    "pages": 453,
     "genre": "Fiction",
     "score": 4,
     "year": 1961,
@@ -222,6 +246,7 @@
   {
     "title": "The Bell Jar",
     "author": "Sylvia Plath",
+    "pages": 244,
     "genre": "Fiction",
     "score": 4,
     "year": 1963,
@@ -231,6 +256,7 @@
   {
     "title": "One Flew Over the Cuckoo's Nest",
     "author": "Ken Kesey",
+    "pages": 325,
     "genre": "Fiction",
     "score": 4,
     "year": 1962,
@@ -240,6 +266,7 @@
   {
     "title": "Beloved",
     "author": "Toni Morrison",
+    "pages": 324,
     "genre": "Fiction",
     "score": 5,
     "year": 1987,
@@ -249,6 +276,7 @@
   {
     "title": "The Color Purple",
     "author": "Alice Walker",
+    "pages": 304,
     "genre": "Fiction",
     "score": 4,
     "year": 1982,
@@ -258,6 +286,7 @@
   {
     "title": "The Alchemist",
     "author": "Paulo Coelho",
+    "pages": 197,
     "genre": "Fiction",
     "score": 3,
     "year": 1988,
@@ -267,6 +296,7 @@
   {
     "title": "Life of Pi",
     "author": "Yann Martel",
+    "pages": 326,
     "genre": "Fiction",
     "score": 4,
     "year": 2001,
@@ -276,6 +306,7 @@
   {
     "title": "The Kite Runner",
     "author": "Khaled Hosseini",
+    "pages": 371,
     "genre": "Fiction",
     "score": 5,
     "year": 2003,
@@ -285,6 +316,7 @@
   {
     "title": "A Thousand Splendid Suns",
     "author": "Khaled Hosseini",
+    "pages": 372,
     "genre": "Fiction",
     "score": 5,
     "year": 2007,
@@ -294,6 +326,7 @@
   {
     "title": "The Book Thief",
     "author": "Markus Zusak",
+    "pages": 552,
     "genre": "Fiction",
     "score": 5,
     "year": 2005,
@@ -303,6 +336,7 @@
   {
     "title": "All the Light We Cannot See",
     "author": "Anthony Doerr",
+    "pages": 531,
     "genre": "Fiction",
     "score": 4,
     "year": 2014,
@@ -312,6 +346,7 @@
   {
     "title": "The Goldfinch",
     "author": "Donna Tartt",
+    "pages": 771,
     "genre": "Fiction",
     "score": 3,
     "year": 2013,
@@ -321,6 +356,7 @@
   {
     "title": "Where the Crawdads Sing",
     "author": "Delia Owens",
+    "pages": 384,
     "genre": "Fiction",
     "score": 4,
     "year": 2018,
@@ -330,6 +366,7 @@
   {
     "title": "Fight Club",
     "author": "Chuck Palahniuk",
+    "pages": 208,
     "genre": "Fiction",
     "score": 4,
     "year": 1996,
@@ -339,6 +376,7 @@
   {
     "title": "The Fault in Our Stars",
     "author": "John Green",
+    "pages": 313,
     "genre": "Fiction",
     "score": 3,
     "year": 2012,
@@ -348,6 +386,7 @@
   {
     "title": "No Country for Old Men",
     "author": "Cormac McCarthy",
+    "pages": 309,
     "genre": "Fiction",
     "score": 4,
     "year": 2005,
@@ -357,6 +396,7 @@
   {
     "title": "American Psycho",
     "author": "Bret Easton Ellis",
+    "pages": 399,
     "genre": "Fiction",
     "score": 3,
     "year": 1991,
@@ -366,6 +406,7 @@
   {
     "title": "Dune",
     "author": "Frank Herbert",
+    "pages": 688,
     "genre": "Sci-Fi",
     "score": 5,
     "year": 1965,
@@ -376,6 +417,7 @@
   {
     "title": "Foundation",
     "author": "Isaac Asimov",
+    "pages": 255,
     "genre": "Sci-Fi",
     "score": 5,
     "year": 1951,
@@ -385,6 +427,7 @@
   {
     "title": "I, Robot",
     "author": "Isaac Asimov",
+    "pages": 253,
     "genre": "Sci-Fi",
     "score": 4,
     "year": 1950,
@@ -394,6 +437,7 @@
   {
     "title": "Slaughterhouse-Five",
     "author": "Kurt Vonnegut",
+    "pages": 215,
     "genre": "Sci-Fi",
     "score": 5,
     "year": 1969,
@@ -403,6 +447,7 @@
   {
     "title": "Ender's Game",
     "author": "Orson Scott Card",
+    "pages": 324,
     "genre": "Sci-Fi",
     "score": 5,
     "year": 1985,
@@ -412,6 +457,7 @@
   {
     "title": "The Hitchhiker's Guide to the Galaxy",
     "author": "Douglas Adams",
+    "pages": 216,
     "genre": "Sci-Fi",
     "score": 5,
     "year": 1979,
@@ -421,6 +467,7 @@
   {
     "title": "Neuromancer",
     "author": "William Gibson",
+    "pages": 271,
     "genre": "Sci-Fi",
     "score": 4,
     "year": 1984,
@@ -430,6 +477,7 @@
   {
     "title": "Snow Crash",
     "author": "Neal Stephenson",
+    "pages": 470,
     "genre": "Sci-Fi",
     "score": 4,
     "year": 1992,
@@ -439,6 +487,7 @@
   {
     "title": "Jurassic Park",
     "author": "Michael Crichton",
+    "pages": 448,
     "genre": "Sci-Fi",
     "score": 4,
     "year": 1990,
@@ -448,6 +497,7 @@
   {
     "title": "The Andromeda Strain",
     "author": "Michael Crichton",
+    "pages": 295,
     "genre": "Sci-Fi",
     "score": 3,
     "year": 1969,
@@ -457,6 +507,7 @@
   {
     "title": "The Martian",
     "author": "Andy Weir",
+    "pages": 384,
     "genre": "Sci-Fi",
     "score": 5,
     "year": 2011,
@@ -466,6 +517,7 @@
   {
     "title": "Ready Player One",
     "author": "Ernest Cline",
+    "pages": 374,
     "genre": "Sci-Fi",
     "score": 3,
     "year": 2011,
@@ -475,6 +527,7 @@
   {
     "title": "Fahrenheit 451",
     "author": "Ray Bradbury",
+    "pages": 194,
     "genre": "Dystopian",
     "score": 5,
     "year": 1953,
@@ -484,6 +537,7 @@
   {
     "title": "A Clockwork Orange",
     "author": "Anthony Burgess",
+    "pages": 192,
     "genre": "Dystopian",
     "score": 4,
     "year": 1962,
@@ -493,6 +547,7 @@
   {
     "title": "The Handmaid's Tale",
     "author": "Margaret Atwood",
+    "pages": 311,
     "genre": "Dystopian",
     "score": 5,
     "year": 1985,
@@ -502,6 +557,7 @@
   {
     "title": "The Hunger Games",
     "author": "Suzanne Collins",
+    "pages": 374,
     "genre": "Dystopian",
     "score": 5,
     "year": 2008,
@@ -511,6 +567,7 @@
   {
     "title": "Divergent",
     "author": "Veronica Roth",
+    "pages": 487,
     "genre": "Dystopian",
     "score": 3,
     "year": 2011,
@@ -520,6 +577,7 @@
   {
     "title": "The Maze Runner",
     "author": "James Dashner",
+    "pages": 375,
     "genre": "Dystopian",
     "score": 3,
     "year": 2009,
@@ -529,6 +587,7 @@
   {
     "title": "The Road",
     "author": "Cormac McCarthy",
+    "pages": 287,
     "genre": "Dystopian",
     "score": 5,
     "year": 2006,
@@ -538,6 +597,7 @@
   {
     "title": "The Shining",
     "author": "Stephen King",
+    "pages": 447,
     "genre": "Horror",
     "score": 5,
     "year": 1977,
@@ -547,6 +607,7 @@
   {
     "title": "It",
     "author": "Stephen King",
+    "pages": 1138,
     "genre": "Horror",
     "score": 5,
     "year": 1986,
@@ -556,6 +617,7 @@
   {
     "title": "Carrie",
     "author": "Stephen King",
+    "pages": 199,
     "genre": "Horror",
     "score": 4,
     "year": 1974,
@@ -565,6 +627,7 @@
   {
     "title": "The Stand",
     "author": "Stephen King",
+    "pages": 1153,
     "genre": "Horror",
     "score": 4,
     "year": 1978,
@@ -574,6 +637,7 @@
   {
     "title": "Misery",
     "author": "Stephen King",
+    "pages": 370,
     "genre": "Horror",
     "score": 4,
     "year": 1987,
@@ -583,6 +647,7 @@
   {
     "title": "Interview with the Vampire",
     "author": "Anne Rice",
+    "pages": 342,
     "genre": "Horror",
     "score": 4,
     "year": 1976,
@@ -592,6 +657,7 @@
   {
     "title": "The Exorcist",
     "author": "William Peter Blatty",
+    "pages": 340,
     "genre": "Horror",
     "score": 4,
     "year": 1971,
@@ -601,6 +667,7 @@
   {
     "title": "Rosemary's Baby",
     "author": "Ira Levin",
+    "pages": 245,
     "genre": "Horror",
     "score": 4,
     "year": 1967,
@@ -610,6 +677,7 @@
   {
     "title": "World War Z",
     "author": "Max Brooks",
+    "pages": 342,
     "genre": "Horror",
     "score": 4,
     "year": 2006,
@@ -619,6 +687,7 @@
   {
     "title": "Twilight",
     "author": "Stephenie Meyer",
+    "pages": 498,
     "genre": "Romance",
     "score": 3,
     "year": 2005,
@@ -628,6 +697,7 @@
   {
     "title": "The Notebook",
     "author": "Nicholas Sparks",
+    "pages": 214,
     "genre": "Romance",
     "score": 3,
     "year": 1996,
@@ -637,6 +707,7 @@
   {
     "title": "Outlander",
     "author": "Diana Gabaldon",
+    "pages": 850,
     "genre": "Romance",
     "score": 4,
     "year": 1991,
@@ -646,6 +717,7 @@
   {
     "title": "Me Before You",
     "author": "Jojo Moyes",
+    "pages": 369,
     "genre": "Romance",
     "score": 4,
     "year": 2012,
@@ -655,6 +727,7 @@
   {
     "title": "The Da Vinci Code",
     "author": "Dan Brown",
+    "pages": 489,
     "genre": "Mystery/Thriller",
     "score": 3,
     "year": 2003,
@@ -664,6 +737,7 @@
   {
     "title": "Angels & Demons",
     "author": "Dan Brown",
+    "pages": 572,
     "genre": "Mystery/Thriller",
     "score": 3,
     "year": 2000,
@@ -673,6 +747,7 @@
   {
     "title": "The Girl with the Dragon Tattoo",
     "author": "Stieg Larsson",
+    "pages": 465,
     "genre": "Mystery/Thriller",
     "score": 4,
     "year": 2005,
@@ -682,6 +757,7 @@
   {
     "title": "Gone Girl",
     "author": "Gillian Flynn",
+    "pages": 415,
     "genre": "Mystery/Thriller",
     "score": 5,
     "year": 2012,
@@ -691,6 +767,7 @@
   {
     "title": "The Silence of the Lambs",
     "author": "Thomas Harris",
+    "pages": 338,
     "genre": "Mystery/Thriller",
     "score": 5,
     "year": 1988,
@@ -700,6 +777,7 @@
   {
     "title": "And Then There Were None",
     "author": "Agatha Christie",
+    "pages": 272,
     "genre": "Mystery/Thriller",
     "score": 5,
     "year": 1939,
@@ -709,6 +787,7 @@
   {
     "title": "Murder on the Orient Express",
     "author": "Agatha Christie",
+    "pages": 256,
     "genre": "Mystery/Thriller",
     "score": 4,
     "year": 1934,
@@ -718,6 +797,7 @@
   {
     "title": "The Girl on the Train",
     "author": "Paula Hawkins",
+    "pages": 336,
     "genre": "Mystery/Thriller",
     "score": 3,
     "year": 2015,
@@ -727,6 +807,7 @@
   {
     "title": "The Diary of a Young Girl",
     "author": "Anne Frank",
+    "pages": 283,
     "genre": "Biography",
     "score": 5,
     "year": 1947,
@@ -736,6 +817,7 @@
   {
     "title": "Night",
     "author": "Elie Wiesel",
+    "pages": 115,
     "genre": "Biography",
     "score": 5,
     "year": 1956,
@@ -745,6 +827,7 @@
   {
     "title": "Long Walk to Freedom",
     "author": "Nelson Mandela",
+    "pages": 656,
     "genre": "Biography",
     "score": 5,
     "year": 1994,
@@ -754,6 +837,7 @@
   {
     "title": "Into the Wild",
     "author": "Jon Krakauer",
+    "pages": 207,
     "genre": "Biography",
     "score": 4,
     "year": 1996,
@@ -763,6 +847,7 @@
   {
     "title": "Unbroken",
     "author": "Laura Hillenbrand",
+    "pages": 473,
     "genre": "Biography",
     "score": 5,
     "year": 2010,
@@ -772,6 +857,7 @@
   {
     "title": "Steve Jobs",
     "author": "Walter Isaacson",
+    "pages": 656,
     "genre": "Biography",
     "score": 4,
     "year": 2011,
@@ -781,6 +867,7 @@
   {
     "title": "Educated",
     "author": "Tara Westover",
+    "pages": 334,
     "genre": "Biography",
     "score": 5,
     "year": 2018,
@@ -790,6 +877,7 @@
   {
     "title": "Eat, Pray, Love",
     "author": "Elizabeth Gilbert",
+    "pages": 352,
     "genre": "Biography",
     "score": 3,
     "year": 2006,
@@ -799,6 +887,7 @@
   {
     "title": "Sapiens",
     "author": "Yuval Noah Harari",
+    "pages": 464,
     "genre": "Non-Fiction",
     "score": 5,
     "year": 2011,
@@ -808,6 +897,7 @@
   {
     "title": "A Brief History of Time",
     "author": "Stephen Hawking",
+    "pages": 256,
     "genre": "Non-Fiction",
     "score": 4,
     "year": 1988,
@@ -817,6 +907,7 @@
   {
     "title": "The Selfish Gene",
     "author": "Richard Dawkins",
+    "pages": 360,
     "genre": "Non-Fiction",
     "score": 4,
     "year": 1976,
@@ -826,6 +917,7 @@
   {
     "title": "Into Thin Air",
     "author": "Jon Krakauer",
+    "pages": 333,
     "genre": "Non-Fiction",
     "score": 5,
     "year": 1997,
@@ -835,6 +927,7 @@
   {
     "title": "The Immortal Life of Henrietta Lacks",
     "author": "Rebecca Skloot",
+    "pages": 381,
     "genre": "Non-Fiction",
     "score": 4,
     "year": 2010,
@@ -844,6 +937,7 @@
   {
     "title": "Freakonomics",
     "author": "Steven D. Levitt & Stephen J. Dubner",
+    "pages": 315,
     "genre": "Non-Fiction",
     "score": 4,
     "year": 2005,
@@ -853,6 +947,7 @@
   {
     "title": "The Tipping Point",
     "author": "Malcolm Gladwell",
+    "pages": 301,
     "genre": "Non-Fiction",
     "score": 4,
     "year": 2000,
@@ -862,6 +957,7 @@
   {
     "title": "Atomic Habits",
     "author": "James Clear",
+    "pages": 320,
     "genre": "Non-Fiction",
     "score": 5,
     "year": 2018,
@@ -871,6 +967,7 @@
   {
     "title": "Thinking, Fast and Slow",
     "author": "Daniel Kahneman",
+    "pages": 499,
     "genre": "Non-Fiction",
     "score": 4,
     "year": 2011,
@@ -880,6 +977,7 @@
   {
     "title": "Guns, Germs, and Steel",
     "author": "Jared Diamond",
+    "pages": 480,
     "genre": "History",
     "score": 4,
     "year": 1997,
@@ -889,6 +987,7 @@
   {
     "title": "A People's History of the United States",
     "author": "Howard Zinn",
+    "pages": 729,
     "genre": "History",
     "score": 4,
     "year": 1980,
@@ -898,6 +997,7 @@
   {
     "title": "1776",
     "author": "David McCullough",
+    "pages": 386,
     "genre": "History",
     "score": 4,
     "year": 2005,
