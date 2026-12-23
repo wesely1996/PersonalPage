@@ -2,8 +2,9 @@
 import {
   ViewChild,
   ElementRef,
-  HostListener,
   OnInit,
+  ChangeDetectorRef,
+  inject,
   OnDestroy,
   AfterViewInit,
   Component,
@@ -17,13 +18,31 @@ import {
   SubmitScorePayload,
 } from '../../../services/hacker-run-highscore/hacker-run-highscore.service';
 import { ScreenSizeService } from '../../../services/screen-size/screen-size.service';
+import {
+  Enemy,
+  GROUND,
+  PLAYER_SIZE,
+  PLAYER_X,
+  SPRITES,
+  WAVE_GAP,
+  createWave,
+  hits,
+  newPlayer,
+  press,
+  release,
+  stepEnemies,
+  stepPlayer,
+  waveEnd,
+} from './hacker-run-engine';
+
+const SPAWN_X = 520; // Just past the right edge
+const STEP_MS = 1000 / 60;
 
 @Component({
   selector: 'app-hacker-run-game',
-  standalone: true,
   imports: [],
   templateUrl: './hacker-run-game.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./hacker-run-game.component.scss'],
 })
 export class HackerRunGameComponent
@@ -33,21 +52,12 @@ export class HackerRunGameComponent
   canvasRef!: ElementRef<HTMLCanvasElement>;
   private ctx!: CanvasRenderingContext2D;
   private animationFrameId = 0;
+  private lastFrame = 0;
+  private lag = 0;
+  private readonly changes = inject(ChangeDetectorRef);
 
-  hackerY = 0;
-  velocityY = 0;
-  gravity = 0.6;
-  jumping = false;
-  jumpCount = 0;
-
-  jumpPressed = false;
-  jumpHeight = 0;
-  maxJumpHeight = 180;
-
-  obstacleX = 500;
-  obstacleHeight = 20;
-  flyingObstacleX = 800;
-  flyingObstacleY = 100;
+  private player = newPlayer();
+  private enemies: Enemy[] = [];
 
   score = 0;
   highScore = 0;
@@ -57,13 +67,10 @@ export class HackerRunGameComponent
   scoreInterval?: ReturnType<typeof setInterval>;
   gameRunning = false;
   baseSpeed = 1;
-  jumpSpeed = 7;
   private speedModifier = 1;
   private screenSizeSub?: Subscription;
 
   dinoImg = new Image();
-
-  groundLevel: number = 210;
 
   baseColor = '#00ff00';
   backgorundColor = 'rgba(0,0,0,0.6)';
@@ -90,14 +97,8 @@ export class HackerRunGameComponent
   }
 
   resetGame() {
-    this.hackerY = 0;
-    this.velocityY = 0;
-    this.jumping = false;
-    this.jumpHeight = 0;
-    this.jumpCount = 0;
-    this.obstacleX = 500;
-    this.obstacleHeight = 20;
-    this.flyingObstacleX = 800;
+    this.player = newPlayer();
+    this.enemies = [];
     this.score = 0;
     this.baseSpeed = 1;
     clearInterval(this.scoreInterval);
@@ -107,7 +108,9 @@ export class HackerRunGameComponent
     this.gameRunning = true;
     this.score = 0;
     this.baseSpeed = 1;
-    this.loop();
+    this.lag = 0;
+    this.lastFrame = 0;
+    this.animationFrameId = requestAnimationFrame(this.loop);
     this.scoreInterval = setInterval(
       () => (this.score += Math.max(1, this.effectiveSpeed)),
       100
@@ -126,13 +129,21 @@ export class HackerRunGameComponent
 
   clearGame() {
     this.gameRunning = false;
+    this.changes.markForCheck(); // Usually called from the animation loop
     cancelAnimationFrame(this.animationFrameId);
     clearInterval(this.scoreInterval);
   }
 
-  loop = () => {
+  // Physics advance in fixed 60 Hz steps, so the game runs at the same speed
+  // on 60, 120 and 144 Hz screens.
+  loop = (now: number) => {
     if (!this.gameRunning) return;
-    this.update();
+    this.lag += Math.min(now - (this.lastFrame || now), 100);
+    this.lastFrame = now;
+    while (this.lag >= STEP_MS && this.gameRunning) {
+      this.update();
+      this.lag -= STEP_MS;
+    }
     this.draw();
     this.animationFrameId = requestAnimationFrame(this.loop);
   };
@@ -140,54 +151,15 @@ export class HackerRunGameComponent
   update() {
     const speed = this.effectiveSpeed;
 
-    if (
-      this.jumpPressed &&
-      this.jumpHeight < this.maxJumpHeight &&
-      this.jumpCount < 2
-    ) {
-      this.velocityY = -this.jumpSpeed * speed;
-      this.jumpHeight += this.jumpSpeed * speed;
-    } else {
-      this.velocityY += this.gravity * speed;
+    stepPlayer(this.player, speed);
+    stepEnemies(this.enemies, speed);
+    this.enemies = this.enemies.filter((enemy) => enemy.x + enemy.width > 0);
+
+    if (!this.enemies.length || waveEnd(this.enemies) < SPAWN_X - WAVE_GAP) {
+      this.enemies.push(...createWave(SPAWN_X, this.score, speed));
     }
 
-    this.hackerY += this.velocityY * speed;
-    this.hackerY = Math.min(this.hackerY, this.groundLevel - 20); // Floor
-    if (this.hackerY === this.groundLevel - 20) this.jumpCount = 0;
-    this.hackerY = Math.max(this.hackerY, 0); // Ceiling
-
-    // Move ground obstacle
-    this.obstacleX -= 5 * speed;
-    if (this.obstacleX < -20) {
-      this.obstacleX = 520 + Math.random() * 200;
-      this.obstacleHeight = 20 + Math.random() * 30;
-    }
-
-    // Move flying obstacle
-    this.flyingObstacleX -= 7 * speed;
-    if (this.flyingObstacleX < -20) {
-      this.flyingObstacleX = 520 + Math.random() * 300;
-      this.flyingObstacleY = 60 + Math.random() * 80;
-    }
-
-    // Collisions
-    const dinoBottom = this.hackerY + 20;
-    const dinoTop = this.hackerY;
-
-    if (
-      this.obstacleX < 40 &&
-      this.obstacleX > 0 &&
-      dinoBottom > this.groundLevel - 20
-    ) {
-      this.stopGame();
-    }
-
-    if (
-      this.flyingObstacleX < 40 &&
-      this.flyingObstacleX > 0 &&
-      dinoTop < this.flyingObstacleY + 20 &&
-      dinoBottom > this.flyingObstacleY
-    ) {
+    if (this.enemies.some((enemy) => hits(this.player, enemy))) {
       this.stopGame();
     }
 
@@ -205,14 +177,19 @@ export class HackerRunGameComponent
     ctx.fillRect(0, 0, 500, 250);
 
     // Dino sprite
-    ctx.drawImage(this.dinoImg, 20, this.hackerY, 20, 20);
+    ctx.drawImage(
+      this.dinoImg,
+      PLAYER_X,
+      this.player.y,
+      PLAYER_SIZE,
+      PLAYER_SIZE
+    );
 
-    this.drawGroundObstacle(ctx);
-
-    this.drawFlyingObstacle(ctx);
+    ctx.fillStyle = this.baseColor;
+    this.enemies.forEach((enemy) => this.drawEnemy(ctx, enemy));
 
     // Ground Line
-    ctx.fillRect(0, this.groundLevel, 500, 2);
+    ctx.fillRect(0, GROUND, 500, 2);
 
     // Score
     ctx.font = '14px monospace';
@@ -221,50 +198,51 @@ export class HackerRunGameComponent
     ctx.fillText(`High: ${highScoreLabel}`, 330, 20);
   }
 
-  drawGroundObstacle(ctx: CanvasRenderingContext2D) {
-    // Ground Obstacle
-    ctx.fillStyle = this.baseColor;
-    ctx.fillRect(
-      this.obstacleX,
-      this.groundLevel - this.obstacleHeight,
-      20,
-      this.obstacleHeight
-    );
+  private drawEnemy(ctx: CanvasRenderingContext2D, enemy: Enemy) {
+    const x = Math.round(enemy.x);
+    const y = Math.round(enemy.y);
+
+    if (enemy.sprite === 'server') {
+      // A cabinet with as many 8px racks as its height holds.
+      ctx.fillRect(x, y, enemy.width, enemy.height);
+      for (let rack = y + 4; rack + 8 <= y + enemy.height; rack += 8) {
+        ctx.clearRect(x + 3, rack, enemy.width - 6, 5);
+        ctx.fillRect(x + 5, rack + 1, 2, 2);
+        ctx.fillRect(x + 9, rack + 1, 7, 2);
+      }
+      return;
+    }
+
+    const rows = SPRITES[enemy.sprite];
+    const pixel = enemy.height / rows.length;
+    rows.forEach((row, j) => {
+      for (let i = 0; i < row.length; i++) {
+        if (row[i] === '#') {
+          ctx.fillRect(x + i * pixel, y + j * pixel, pixel, pixel);
+        }
+      }
+    });
   }
 
-  drawFlyingObstacle(ctx: CanvasRenderingContext2D) {
-    const flyingObstacleWidth = 20;
-    const flyingObstacleHeight = 20;
-    // Flying Obstacle
-    ctx.fillStyle = this.baseColor;
-    ctx.fillRect(
-      this.flyingObstacleX,
-      this.flyingObstacleY,
-      flyingObstacleWidth,
-      flyingObstacleHeight
-    );
+  onKeydown(event: KeyboardEvent) {
+    if (![' ', 'ArrowUp', 'Enter'].includes(event.key)) return;
+    event.preventDefault(); // Space and arrows would scroll the page
+    if (!event.repeat) this.press();
   }
 
-  @HostListener('mousedown')
-  @HostListener('touchstart')
-  onMouseDown() {
+  press() {
     if (this.isLoadingHighScore) return;
 
     if (!this.gameRunning) {
       this.resetGame();
       this.startGame();
     } else {
-      this.jumpPressed = true;
-      if (this.jumpCount === 0) this.jumpHeight = 0;
+      press(this.player);
     }
   }
 
-  @HostListener('mouseup')
-  @HostListener('touchend')
-  @HostListener('touchcancel')
-  onMouseUp() {
-    this.jumpPressed = false;
-    this.jumpCount++;
+  release() {
+    release(this.player);
   }
 
   handleDocumentClick = (event: MouseEvent) => {
@@ -317,6 +295,7 @@ export class HackerRunGameComponent
       this.loadHighScoreFromLocal();
     } finally {
       this.isLoadingHighScore = false;
+      this.changes.markForCheck();
     }
   }
 
@@ -335,6 +314,7 @@ export class HackerRunGameComponent
   private updateHighScoreState(response: HighscoreResponse) {
     this.highScore = response.highscore;
     this.highScoreName = response.name;
+    this.changes.markForCheck();
     this.persistHighScoreLocally();
   }
 
