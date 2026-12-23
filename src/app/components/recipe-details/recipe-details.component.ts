@@ -6,10 +6,9 @@ type Ingredient = { name: string; quantity: string };
 
 @Component({
   selector: 'app-recipe-details',
-  standalone: true,
   imports: [],
   templateUrl: './recipe-details.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './recipe-details.component.scss',
 })
 export class RecipeDetailsComponent {

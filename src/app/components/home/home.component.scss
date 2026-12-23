@@ -1,48 +1,72 @@
 @use "styles/theme.scss" as variables;
 
-.home-app-container {
-  position: absolute;
-  top: 10%;
-  left: 10%;
-  bottom: 10%;
-  right: 10%;
+.home {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1.15fr;
+  grid-template-areas:
+    "id clock weather"
+    "game links links";
+  gap: clamp(1rem, 1.6vw, 1.5rem);
+  align-content: safe center;
+}
 
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+.home > * {
+  min-width: 0;
+}
 
-  background: variables.$color-background-08;
-  overflow: auto;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
+.area-id {
+  grid-area: id;
+}
+.area-clock {
+  grid-area: clock;
+}
+.area-weather {
+  grid-area: weather;
+}
+.area-game {
+  grid-area: game;
+}
 
-  &::-webkit-scrollbar {
-    display: none;
+.area-links {
+  grid-area: links;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: inherit;
+}
+
+.placeholder {
+  height: 100%;
+  min-height: 8rem;
+}
+
+@media (max-width: 1100px) {
+  .home {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      "id id"
+      "clock weather"
+      "links links"
+      "game game";
+  }
+
+  .area-links {
+    grid-template-columns: repeat(4, 1fr);
   }
 }
 
-.home-app {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  align-content: center;
-  justify-content: center;
-  width: auto;
-  height: auto;
-  padding: 1rem;
-  gap: variables.$base-gap;
+@media (max-width: variables.$breakpoint-compact) {
+  .area-links {
+    gap: 0.5rem;
+  }
 }
 
-.home-placeholder {
-  min-width: 240px;
-  min-height: 120px;
-  border-radius: 12px;
-  background: variables.$color-background-07;
-}
+@media (max-width: 340px) {
+  .home {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "id" "clock" "weather" "links" "game";
+  }
 
-@media (max-width: 600px) {
-  .shortcut-container {
-    display: flex;
-    flex-direction: row;
+  .area-links {
+    grid-template-columns: 1fr 1fr;
   }
 }

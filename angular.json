@@ -20,7 +20,6 @@
             "outputPath": "dist/personal-page",
             "index": "src/index.html",
             "browser": "src/main.ts",
-            "polyfills": ["zone.js"],
             "tsConfig": "tsconfig.app.json",
             "inlineStyleLanguage": "scss",
             "assets": [
@@ -29,11 +28,22 @@
                 "input": "public"
               }
             ],
-            "styles": ["src/styles.scss", "src/app/styles/theme.scss"],
+            "styles": [
+              "node_modules/@fontsource/vt323/400.css",
+              "node_modules/@fontsource/ibm-plex-mono/400.css",
+              "node_modules/@fontsource/ibm-plex-mono/400-italic.css",
+              "node_modules/@fontsource/ibm-plex-mono/700.css",
+              "src/styles.scss"
+            ],
             "stylePreprocessorOptions": {
-              "includePaths": ["src/app"]
+              "includePaths": [
+                "src/app"
+              ]
             },
-            "scripts": []
+            "scripts": [],
+            "allowedCommonJsDependencies": [
+              "papaparse"
+            ]
           },
           "configurations": {
             "production": {
@@ -85,12 +95,17 @@
           "builder": "@angular/build:karma",
           "options": {
             "main": "src/test.ts",
-            "polyfills": ["zone.js", "zone.js/testing"],
+            "polyfills": [
+              "zone.js",
+              "zone.js/testing"
+            ],
             "tsConfig": "tsconfig.spec.json",
             "karmaConfig": "karma.conf.js",
             "inlineStyleLanguage": "scss",
             "stylePreprocessorOptions": {
-              "includePaths": ["src/app"]
+              "includePaths": [
+                "src/app"
+              ]
             },
             "assets": [
               {
@@ -98,7 +113,9 @@
                 "input": "public"
               }
             ],
-            "styles": ["src/styles.scss"],
+            "styles": [
+              "src/styles.scss"
+            ],
             "scripts": []
           }
         },

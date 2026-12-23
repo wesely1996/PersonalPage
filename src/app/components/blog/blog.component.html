@@ -1,42 +1,28 @@
-<div class="blog">
-  <div class="blog-search">
-    <app-search-input
-      [placeholder]="'Search posts by title or content...'"
-      [value]="query"
-      (valueChange)="applyFilter($event)"
-    ></app-search-input>
-  </div>
+<app-loading-gate label="blog posts" [pending]="loading()">
+<section class="page">
+  <h1 class="visually-hidden">Blog</h1>
+  <app-search-input
+    placeholder="Search posts by title or content"
+    [value]="query()"
+    (valueChange)="query.set($event)"
+  />
 
-  <div class="blog-body">
-    @if (loading) {
-      <div class="state">Loading blog posts...</div>
-    }
-    @if (!loading && error) {
-      <div class="state error">{{ error }}</div>
-    }
-    @if (!loading && !error && posts.length === 0) {
-      <div class="state">
-        No posts available yet.
-      </div>
-    }
-    @if (!loading && !error && posts.length && filtered.length === 0) {
-      <div
-        class="state"
-        >
-        No posts match your search.
-      </div>
-    }
-
-    @if (!loading && !error && filtered.length) {
-      <div class="blog-grid">
-        @for (post of filtered; track post) {
-          <article class="blog-card">
-            <h2 class="blog-title">{{ post.title }}</h2>
-            <div class="blog-date">{{ post.displayDate }}</div>
-            <div class="blog-content" [innerHTML]="post.html"></div>
-          </article>
-        }
-      </div>
+  @if (error()) {
+  <p class="state error">{{ error() }}</p>
+  } @else if (!posts().length) {
+  <p class="state">No posts available yet.</p>
+  } @else if (!filtered().length) {
+  <p class="state">No posts match your search.</p>
+  } @else {
+  <div class="blog-grid">
+    @for (post of filtered(); track post.id || post.title) {
+    <article class="pane blog-card">
+      <h2 class="blog-title">{{ post.title }}</h2>
+      <div class="blog-date">{{ post.displayDate }}</div>
+      <div class="blog-content" [innerHTML]="post.html"></div>
+    </article>
     }
   </div>
-</div>
+  }
+</section>
+</app-loading-gate>

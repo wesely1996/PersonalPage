@@ -1,10 +1,18 @@
 
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { marked } from 'marked';
 import { environment } from '../../../environments/environment';
 import { GoogleSheetsService } from '../../services/google-sheets/google-sheets-service.service';
 import { SearchInputComponent } from '../common/search-input/search-input.component';
+import { LoadingGateComponent } from '../common/loading-gate/loading-gate.component';
 
 type BlogRow = Record<string, unknown>;
 
@@ -19,23 +27,26 @@ interface BlogPost {
 
 @Component({
   selector: 'app-blog',
-  standalone: true,
-  imports: [SearchInputComponent],
+  imports: [LoadingGateComponent, SearchInputComponent],
   templateUrl: './blog.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './blog.component.scss',
 })
-export class BlogComponent {
-  posts: BlogPost[] = [];
-  filtered: BlogPost[] = [];
-  loading = false;
-  error: string | null = null;
-  query = '';
+export class BlogComponent implements OnInit {
+  readonly posts = signal<readonly BlogPost[]>([]);
+  readonly loading = signal(false);
+  readonly error = signal<string | null>(null);
+  readonly query = signal('');
 
-  constructor(
-    private readonly sheets: GoogleSheetsService,
-    private readonly sanitizer: DomSanitizer
-  ) {}
+  readonly filtered = computed(() => {
+    const q = this.query().trim().toLowerCase();
+    return this.posts().filter((post) =>
+      `${post.title} ${post.content}`.toLowerCase().includes(q)
+    );
+  });
+
+  private readonly sheets = inject(GoogleSheetsService);
+  private readonly sanitizer = inject(DomSanitizer);
 
   ngOnInit() {
     this.loadPosts();
@@ -44,30 +55,31 @@ export class BlogComponent {
   private async loadPosts() {
     const url = environment.blogCsvUrl;
     if (!url) {
-      this.error = 'No blog source configured.';
+      this.error.set('No blog source configured.');
       return;
     }
 
-    this.loading = true;
-    this.error = null;
+    this.loading.set(true);
+    this.error.set(null);
 
     try {
       const rows = await this.sheets.fetchBooksFromSheet(url);
       const mapped = await Promise.all(rows.map((row) => this.mapRow(row)));
-      this.posts = mapped
-        .filter((p): p is BlogPost => !!p)
-        .sort((a, b) => {
-          const dateDiff = b.date.getTime() - a.date.getTime();
-          if (dateDiff !== 0) return dateDiff;
-          return this.compareIds(b.id, a.id);
-        });
-      this.applyFilter();
-    } catch (_err) {
-      this.error = 'Failed to load blog posts.';
-      this.posts = [];
-      this.filtered = [];
+      this.posts.set(
+        mapped
+          .filter((p): p is BlogPost => !!p)
+          .sort((a, b) => {
+            const dateDiff = b.date.getTime() - a.date.getTime();
+            if (dateDiff !== 0) return dateDiff;
+            return this.compareIds(b.id, a.id);
+          })
+      );
+    } catch {
+      this.error.set(
+        'Failed to load blog posts. Check your connection and reload the page.'
+      );
     } finally {
-      this.loading = false;
+      this.loading.set(false);
     }
   }
 
@@ -96,21 +108,6 @@ export class BlogComponent {
       content,
       html: this.sanitizer.bypassSecurityTrustHtml(html),
     };
-  }
-
-  applyFilter(raw?: string) {
-    if (typeof raw === 'string') {
-      this.query = raw;
-    }
-    const q = (this.query ?? '').trim().toLowerCase();
-    if (!q) {
-      this.filtered = [...this.posts];
-      return;
-    }
-    this.filtered = this.posts.filter((post) => {
-      const haystack = `${post.title} ${post.content}`.toLowerCase();
-      return haystack.includes(q);
-    });
   }
 
   private formatDate(date: Date): string {

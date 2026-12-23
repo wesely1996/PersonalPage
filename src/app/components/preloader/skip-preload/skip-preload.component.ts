@@ -1,15 +1,14 @@
-import { Component, EventEmitter, Output, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, output } from '@angular/core';
 
 @Component({
   selector: 'app-skip-preload',
-  standalone: true,
-  imports: [],
   templateUrl: './skip-preload.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './skip-preload.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '(document:keydown.escape)': 'skipPreload()' },
 })
 export class SkipPreloadComponent {
-  @Output() SkipPreloadEvent = new EventEmitter<void>();
+  readonly SkipPreloadEvent = output<void>();
 
   skipPreload() {
     this.SkipPreloadEvent.emit();

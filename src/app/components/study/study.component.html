@@ -1,10 +1,6 @@
-<section class="study">
+<app-loading-gate label="study modules" [pending]="loading()">
+<section class="page study">
   <header class="study-head">
-    <p class="prompt" aria-hidden="true">
-      <span class="path">~/archive/study</span>
-      <span class="sigil">$</span>
-      <span class="cmd">ls -l modules/</span>
-    </p>
     <h1>Study</h1>
     <p class="lede">
       Long-form guides with diagrams, each taking you from first steps to
@@ -15,12 +11,10 @@
     </p>
   </header>
 
-  @if (loading) {
-  <p class="state">Reading modules/<span class="cursor"></span></p>
-  } @else if (error) {
-  <p class="state state-error">{{ error }}</p>
+  @if (error()) {
+  <p class="state state-error">{{ error() }}</p>
   } @else {
-  @for (group of tracks; track group.name) {
+  @for (group of tracks(); track group.name) {
   <section class="track" [attr.aria-labelledby]="'track-' + $index">
     <h2 class="track-title" [id]="'track-' + $index">
       {{ group.name }}
@@ -35,7 +29,7 @@
         type="button"
         class="module"
         [style.animation-delay.ms]="i * 70"
-        (click)="open(topic, i)"
+        (click)="selected.set(topic)"
         (keydown)="onMenuKeydown($event, i)"
       >
         <span class="module-order" aria-hidden="true">{{ order(j) }}</span>
@@ -66,12 +60,13 @@
   }
   }
 </section>
+</app-loading-gate>
 
-@if (selected) {
+@if (selected(); as topic) {
 <app-terminal-dialog
-  [title]="'~/study/' + selected.slug + '.md'"
+  [title]="'~/study/' + topic.slug + '.md'"
   [component]="'study'"
-  [componentData]="selected"
-  (closeDialogEvent)="close()"
+  [componentData]="topic"
+  (closeDialogEvent)="selected.set(null)"
 ></app-terminal-dialog>
 }

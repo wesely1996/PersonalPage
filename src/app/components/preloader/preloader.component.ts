@@ -1,51 +1,67 @@
-import { Component, OnInit, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnDestroy,
+  OnInit,
+  input,
+  output,
+  signal,
+} from '@angular/core';
+
+const HOLD_MS = 2000;
 
 @Component({
   selector: 'app-preloader',
-  standalone: true,
-  imports: [],
   templateUrl: './preloader.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './preloader.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class PreloaderComponent implements OnInit {
-  @Input() text: string =
-    'HELLO\nMY NAME IS NIKOLA VESELINOVIĆ\nI AM A SOFTWARE ENGINEER\nWELCOME TO MY PERSONAL PAGE...';
-  @Input() speed: number = 80; // Typing speed in milliseconds
+export class PreloaderComponent implements OnInit, OnDestroy {
+  readonly text = input(
+    'HELLO\nMY NAME IS NIKOLA VESELINOVIĆ\nI AM A SOFTWARE ENGINEER\nWELCOME TO MY PERSONAL PAGE...'
+  );
+  readonly speed = input(80); // Typing speed in milliseconds
 
-  @Output() FirstLoadingFinished = new EventEmitter<void>();
+  readonly FirstLoadingFinished = output<void>();
 
-  public displayedText: string = '';
-  private index: number = 0;
+  readonly displayedText = signal('');
+
+  private timer?: ReturnType<typeof setTimeout>;
 
   ngOnInit() {
-    this.startTyping();
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      this.displayedText.set(this.text());
+      this.later(() => this.FirstLoadingFinished.emit(), HOLD_MS);
+      return;
+    }
+    this.type();
   }
 
-  startTyping() {
-    const interval = setInterval(() => {
-      if (this.index < this.text.length) {
-        this.displayedText += this.text[this.index];
-        this.index++;
-      } else {
-        clearInterval(interval);
-        setTimeout(() => this.clearText(), 2000); // Clear text after 4 seconds
-      }
-    }, this.speed);
+  ngOnDestroy() {
+    clearTimeout(this.timer);
   }
 
-  clearText() {
-    const deleteInterval = setInterval(() => {
-      if (this.displayedText.length > 0) {
-        this.displayedText = this.displayedText.slice(0, -1);
-      } else {
-        clearInterval(deleteInterval);
-        setTimeout(() => this.FinishFirstLoading(), 2000); // Finish first loading after 2 seconds
-      }
-    }, this.speed / 3);
+  private type() {
+    const next = this.displayedText().length + 1;
+    if (next > this.text().length) {
+      this.later(() => this.erase(), HOLD_MS);
+      return;
+    }
+    this.displayedText.set(this.text().slice(0, next));
+    this.later(() => this.type(), this.speed());
   }
 
-  FinishFirstLoading() {
-    this.FirstLoadingFinished.emit();
+  private erase() {
+    const shown = this.displayedText();
+    if (!shown) {
+      this.later(() => this.FirstLoadingFinished.emit(), HOLD_MS);
+      return;
+    }
+    this.displayedText.set(shown.slice(0, -1));
+    this.later(() => this.erase(), this.speed() / 3);
+  }
+
+  private later(action: () => void, ms: number) {
+    this.timer = setTimeout(action, ms);
   }
 }

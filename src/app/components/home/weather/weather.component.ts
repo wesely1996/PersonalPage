@@ -1,23 +1,40 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  inject,
+  signal,
+} from '@angular/core';
+import { HttpClient, HttpParams } from '@angular/common/http';
 
-import { addHours } from 'date-fns';
+interface WeatherResponse {
+  readonly location: { readonly name: string };
+  readonly current: {
+    readonly condition: { readonly icon: string; readonly text?: string };
+    readonly temp_c: number;
+    readonly feelslike_c: number;
+    readonly wind_kph: number;
+    readonly humidity: number;
+    readonly last_updated: string;
+  };
+}
+
+const LOCATION_STORAGE_KEY = 'app-weather-location';
+const WEATHER_URL = 'https://api.weatherapi.com/v1/current.json';
 
 @Component({
   selector: 'app-weather',
-  standalone: true,
   templateUrl: './weather.component.html',
-  imports: [],
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./weather.component.scss'],
+  styleUrl: './weather.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WeatherComponent implements OnInit {
-  weatherData: any;
-  apiKey: string = '536a50aa17e8463dbe0165247252903';
-  location: string = 'Belgrade'; // Change to user's location if needed
-  private readonly locationStorageKey = 'app-weather-location';
+  readonly weather = signal<WeatherResponse | null>(null);
+  readonly failed = signal(false);
+  location = 'Belgrade'; // Used until the visitor shares a location
 
-  constructor(private http: HttpClient) {}
+  private readonly apiKey = '536a50aa17e8463dbe0165247252903';
+  private readonly http = inject(HttpClient);
 
   ngOnInit() {
     const cachedLocation = this.getCachedLocation();
@@ -30,10 +47,8 @@ export class WeatherComponent implements OnInit {
 
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
-        (position) => {
-          this.location = position
-            ? `${position.coords.latitude},${position.coords.longitude}`
-            : this.location;
+        ({ coords }) => {
+          this.location = `${coords.latitude},${coords.longitude}`;
           this.cacheLocation(this.location);
           this.fetchWeather();
         },
@@ -45,22 +60,18 @@ export class WeatherComponent implements OnInit {
   }
 
   fetchWeather() {
-    const url = `https://api.weatherapi.com/v1/current.json?key=${this.apiKey}&q=${this.location}&aqi=yes`;
-
-    if (
-      this.weatherData == null ||
-      this.weatherData.location.name !== this.location ||
-      new Date(this.weatherData.current.last_updated) < addHours(new Date(), 1)
-    ) {
-      this.http.get(url).subscribe((data) => {
-        this.weatherData = data;
-      });
-    }
+    const params = new HttpParams({
+      fromObject: { key: this.apiKey, q: this.location, aqi: 'yes' },
+    });
+    this.http.get<WeatherResponse>(WEATHER_URL, { params }).subscribe({
+      next: (data) => this.weather.set(data),
+      error: () => this.failed.set(true),
+    });
   }
 
   private getCachedLocation(): string | null {
     try {
-      return localStorage.getItem(this.locationStorageKey);
+      return localStorage.getItem(LOCATION_STORAGE_KEY);
     } catch {
       return null;
     }
@@ -68,10 +79,9 @@ export class WeatherComponent implements OnInit {
 
   private cacheLocation(location: string): void {
     try {
-      localStorage.setItem(this.locationStorageKey, location);
+      localStorage.setItem(LOCATION_STORAGE_KEY, location);
     } catch {
-      // If storage is unavailable, we still fetch using the current location.
-      return;
+      // Without storage we still fetch for the current location.
     }
   }
 }

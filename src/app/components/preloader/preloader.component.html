@@ -1,6 +1,7 @@
 <div class="preloader">
   <div class="preload-container">
-    <span>{{ displayedText }}</span>
-    <span class="cursor">_</span>
+    <span aria-hidden="true">{{ displayedText() }}</span>
+    <span class="cursor" aria-hidden="true">_</span>
+    <span class="visually-hidden">{{ text() }}</span>
   </div>
 </div>

@@ -1,65 +1,57 @@
-.pdf-wrapper {
-  display: flex;
-  justify-content: center;
-  align-items: center;
+@use "styles/theme.scss" as variables;
+
+:host {
+  position: relative;
+  display: block;
+  height: 100%;
 }
 
-.pdf-viewer {
+pdf-viewer {
+  position: relative;
   display: block;
+  width: 100%;
+  height: 100%;
+}
 
-  overflow: hidden;
-  scrollbar-width: none;
+.download-button {
+  position: absolute;
+  top: 0.75rem;
+  right: 1.25rem;
+  z-index: 11;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 1px solid variables.$color-primary;
+  background: variables.$color-background;
+  color: variables.$color-primary;
+  font-family: variables.$font-display;
+  font-size: 1.375rem;
+  cursor: pointer;
 
-  &::-webkit-scrollbar {
-    display: none;
+  &:hover,
+  &:focus-visible {
+    background: variables.$color-primary;
+    color: #000;
+  }
+}
+
+.state {
+  margin: 0;
+  padding: 2rem 1rem;
+
+  a {
+    color: variables.$color-primary;
+  }
+}
+
+// Narrow screens: the page fills the width, so the button gets its own row
+// instead of covering the text.
+@media (max-width: variables.$breakpoint-compact) {
+  :host {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
   }
 
   .download-button {
-    position: absolute;
-    right: 12.5%;
-    top: 0;
-    margin: 15px;
-    z-index: 1100;
-
-    border: none;
-    border-radius: 100%;
-    background: none;
-    cursor: pointer;
-
-    img {
-      width: 30px;
-      height: 30px;
-    }
-
-    img:hover {
-      transform: scale(1.1);
-      transition: transform 0.2s ease-in-out;
-    }
-  }
-
-  @media (max-width: 1600px) {
-    width: 90vw !important;
-
-    .download-button {
-      right: 5vw;
-
-      img {
-        width: 25px;
-        height: 25px;
-      }
-    }
-  }
-
-  @media (max-width: 900px) {
-    width: 100vw !important;
-
-    .download-button {
-      right: 0;
-
-      img {
-        width: 20px;
-        height: 20px;
-      }
-    }
+    position: static;
   }
 }

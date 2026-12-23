@@ -1,35 +1,30 @@
-<div class="home-app-container">
-  <div class="home-app">
-    <app-analog-clock></app-analog-clock>
+<app-loading-gate label="home">
+<div class="page home">
+  <app-codex-shortcut class="area-id" />
+  <app-analog-clock class="area-clock" />
+  <div class="area-weather">
     @defer (on idle) {
-      <app-weather></app-weather>
+    <app-weather />
     } @placeholder {
-      <div class="home-placeholder"></div>
+    <div class="pane placeholder"></div>
     }
-    <app-codex-shortcut></app-codex-shortcut>
-    <div class="shortcut-container">
-      <app-shortcut-button
-        text="Projects"
-        src="/projects"
-      ></app-shortcut-button>
-      <app-shortcut-button text="Archive" src="/archive"></app-shortcut-button>
-    </div>
-    <div class="shortcut-container">
-      <app-shortcut-button
-        text="Blog"
-        src="/archive/blog"
-        image="blog"
-      ></app-shortcut-button>
-      <app-shortcut-button
-        text="Cookbook"
-        src="/archive/cookbook"
-        image="cookbook"
-      ></app-shortcut-button>
-    </div>
+  </div>
+  <nav class="area-links" aria-label="Shortcuts">
+    <app-shortcut-button text="Projects" src="/projects" />
+    <app-shortcut-button text="Archive" src="/archive" />
+    <app-shortcut-button text="Blog" src="/archive/blog" image="blog" />
+    <app-shortcut-button
+      text="Cookbook"
+      src="/archive/cookbook"
+      image="cookbook"
+    />
+  </nav>
+  <div class="area-game">
     @defer (on viewport) {
-      <app-hacker-run-game></app-hacker-run-game>
+    <app-hacker-run-game />
     } @placeholder {
-      <div class="home-placeholder"></div>
+    <div class="pane placeholder"></div>
     }
   </div>
 </div>
+</app-loading-gate>

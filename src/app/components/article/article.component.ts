@@ -1,39 +1,53 @@
-import { Component, Input, OnChanges, ChangeDetectionStrategy } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  OnChanges,
+  ViewEncapsulation,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HttpClient } from '@angular/common/http';
-import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { marked } from 'marked';
+import { resolveUrls } from '../../helpers/resolve-urls';
+import { LoadingGateComponent } from '../common/loading-gate/loading-gate.component';
 
 @Component({
   selector: 'app-article',
-  standalone: true,
+  imports: [LoadingGateComponent],
   templateUrl: './article.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./article.component.scss'],
+  styleUrl: './article.component.scss',
+  encapsulation: ViewEncapsulation.None,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ArticleComponent implements OnChanges {
-  @Input() address: string = '';
+  readonly address = input('');
 
-  content: SafeHtml = '';
+  // Remote markdown: bound as a plain string so Angular sanitizes it.
+  readonly html = signal('');
+  readonly error = signal(false);
 
-  constructor(private http: HttpClient, private sanitizer: DomSanitizer) {}
+  private readonly http = inject(HttpClient);
+  private readonly destroyRef = inject(DestroyRef);
 
   ngOnChanges(): void {
-    if (this.address) {
-      this.loadMarkdown(this.address);
+    if (this.address()) {
+      this.loadMarkdown(this.address());
     }
   }
 
   loadMarkdown(url: string) {
-    this.http.get(url, { responseType: 'text' }).subscribe({
-      next: async (markdown) => {
-        const html = await marked(markdown);
-        this.content = this.sanitizer.bypassSecurityTrustHtml(html);
-      },
-      error: (err) => {
-        this.content = this.sanitizer.bypassSecurityTrustHtml(
-          `<p style="color:red;">Error loading article: ${err.message}</p>`
-        );
-      },
-    });
+    this.http
+      .get(url, { responseType: 'text' })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (markdown) =>
+          this.html.set(
+            resolveUrls(marked.parse(markdown, { async: false }), url)
+          ),
+        error: () => this.error.set(true),
+      });
   }
 }

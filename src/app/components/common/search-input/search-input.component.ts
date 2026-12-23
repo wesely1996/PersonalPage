@@ -1,19 +1,22 @@
-import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  input,
+  output,
+} from '@angular/core';
 
 @Component({
   selector: 'app-search-input',
-  standalone: true,
   templateUrl: './search-input.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './search-input.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SearchInputComponent {
-  @Input() placeholder = 'Search...';
-  @Input() value = '';
-  @Output() valueChange = new EventEmitter<string>();
+  readonly placeholder = input('Search...');
+  readonly value = input('');
+  readonly valueChange = output<string>();
 
   onInput(event: Event) {
-    const target = event.target as HTMLInputElement | null;
-    this.valueChange.emit(target?.value ?? '');
+    this.valueChange.emit((event.target as HTMLInputElement).value);
   }
 }

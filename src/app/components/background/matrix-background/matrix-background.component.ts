@@ -1,75 +1,116 @@
 import {
+  ChangeDetectionStrategy,
   Component,
   ElementRef,
+  OnDestroy,
   OnInit,
-  ViewChild,
-  HostListener,
-  ChangeDetectionStrategy
+  viewChild,
 } from '@angular/core';
+
+const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890@#$%^&*()*&^%';
+const FONT_SIZE = 16;
+const FRAME_MS = 50;
+// Frames drawn up front when motion is reduced, giving a still picture.
+const STILL_FRAMES = 120;
 
 @Component({
   selector: 'app-matrix-background',
-  standalone: true,
   templateUrl: './matrix-background.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./matrix-background.component.scss'],
+  styleUrl: './matrix-background.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class MatrixBackgroundComponent implements OnInit {
-  @ViewChild('matrixCanvas', { static: true })
-  canvasRef!: ElementRef<HTMLCanvasElement>;
+export class MatrixBackgroundComponent implements OnInit, OnDestroy {
+  private readonly canvasRef =
+    viewChild.required<ElementRef<HTMLCanvasElement>>('matrixCanvas');
+  private readonly motion = window.matchMedia(
+    '(prefers-reduced-motion: reduce)'
+  );
+
   private ctx!: CanvasRenderingContext2D;
-  private letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890@#$%^&*()*&^%';
-  private columns!: number;
+  private width = 0;
+  private height = 0;
   private drops: number[] = [];
-  private fontSize = 16;
-  private speed = 50; // Lower = Faster
+  private frameId = 0;
+  private lastFrame = 0;
 
   ngOnInit(): void {
-    this.initCanvas();
-    this.startAnimation();
+    this.ctx = this.canvasRef().nativeElement.getContext('2d')!;
+    window.addEventListener('resize', this.resize);
+    this.motion.addEventListener('change', this.start);
+    this.resize();
+    this.start();
   }
 
-  @HostListener('window:resize')
-  onResize() {
-    this.initCanvas(); // Resize canvas dynamically
+  ngOnDestroy(): void {
+    cancelAnimationFrame(this.frameId);
+    window.removeEventListener('resize', this.resize);
+    this.motion.removeEventListener('change', this.start);
   }
 
-  private initCanvas() {
-    const canvas = this.canvasRef.nativeElement;
-    this.ctx = canvas.getContext('2d')!;
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
+  private readonly resize = () => {
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+    // Mobile browsers fire resize whenever the address bar slides away. Only
+    // grow for those, so the rain is not wiped mid-scroll.
+    if (width === this.width && height <= this.height) {
+      return;
+    }
+    this.width = width;
+    this.height = height;
 
-    this.columns = Math.floor(canvas.width / this.fontSize);
-    this.drops = Array(this.columns).fill(1);
+    const canvas = this.canvasRef().nativeElement;
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = width * ratio;
+    canvas.height = height * ratio;
+    this.ctx.scale(ratio, ratio);
+    this.ctx.font = `${FONT_SIZE}px monospace`;
+
+    const rows = height / FONT_SIZE;
+    this.drops = Array.from({ length: Math.ceil(width / FONT_SIZE) }, () =>
+      Math.floor(Math.random() * rows)
+    );
+    if (this.motion.matches) {
+      this.drawStill();
+    }
+  };
+
+  private readonly start = () => {
+    cancelAnimationFrame(this.frameId);
+    if (this.motion.matches) {
+      this.drawStill();
+    } else {
+      this.frameId = requestAnimationFrame(this.tick);
+    }
+  };
+
+  private readonly tick = (now: number) => {
+    if (now - this.lastFrame >= FRAME_MS) {
+      this.lastFrame = now;
+      this.draw();
+    }
+    this.frameId = requestAnimationFrame(this.tick);
+  };
+
+  private drawStill() {
+    for (let i = 0; i < STILL_FRAMES; i++) {
+      this.draw();
+    }
   }
 
-  private startAnimation() {
-    const draw = () => {
-      const canvas = this.canvasRef.nativeElement;
-      const ctx = this.ctx;
-      const { fontSize, columns, drops, letters } = this;
+  private draw() {
+    const { ctx, drops, width, height } = this;
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.05)'; // Trail effect
+    ctx.fillRect(0, 0, width, height);
 
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.05)'; // Trail effect
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = 'rgba(0, 255, 0, 0.8)'; // Matrix green
+    for (let i = 0; i < drops.length; i++) {
+      const glyph = GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+      ctx.fillText(glyph, i * FONT_SIZE, drops[i] * FONT_SIZE);
 
-      ctx.fillStyle = 'rgba(0, 255, 0, 0.8)'; // Matrix green
-      ctx.font = `${fontSize}px monospace`;
-
-      for (let i = 0; i < columns; i++) {
-        const text = letters.charAt(Math.floor(Math.random() * letters.length));
-        ctx.fillText(text, i * fontSize, drops[i] * fontSize);
-
-        if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
-          drops[i] = 0;
-        }
-
-        drops[i]++;
+      if (drops[i] * FONT_SIZE > height && Math.random() > 0.975) {
+        drops[i] = 0;
       }
-
-      setTimeout(() => requestAnimationFrame(draw), this.speed);
-    };
-
-    draw();
+      drops[i]++;
+    }
   }
 }

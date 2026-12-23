@@ -35,4 +35,13 @@ describe('AppComponent', () => {
     const app = fixture.componentInstance;
     expect(app.backgroundState).toBe('matrix');
   });
+
+  it('plays the intro only once per session', () => {
+    const app = TestBed.createComponent(AppComponent).componentInstance;
+    app.showIntro.set(true);
+    app.finishIntro();
+    expect(app.showIntro()).toBeFalse();
+    expect(sessionStorage.getItem('introSeen')).toBe('1');
+    sessionStorage.removeItem('introSeen');
+  });
 });

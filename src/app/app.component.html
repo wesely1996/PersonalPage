@@ -1,9 +1,10 @@
 <app-background [backgroundState]="backgroundState"></app-background>
-@if (isLoading || !isFirstLoadingFinished) {
-<app-preloader (FirstLoadingFinished)="FirstLoadFinished()"></app-preloader>
-@if(!isLoading){
-<app-skip-preload (SkipPreloadEvent)="FirstLoadFinished()"></app-skip-preload>
-} } @if (!isLoading && isFirstLoadingFinished){
+@if (showIntro()) {
+<app-preloader (FirstLoadingFinished)="finishIntro()"></app-preloader>
+<app-skip-preload (SkipPreloadEvent)="finishIntro()"></app-skip-preload>
+} @else {
 <app-navigation-bar></app-navigation-bar>
-<router-outlet />
+<main #main>
+  <router-outlet (activate)="main.scrollTop = 0" />
+</main>
 }

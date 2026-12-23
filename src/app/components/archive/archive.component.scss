@@ -1,48 +1,28 @@
 @use "styles/theme.scss" as variables;
 
-.archive-component {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 100%;
-  min-height: 100vh;
-  padding: 2rem 0;
+.page {
+  display: grid;
+  align-content: safe center;
+}
 
-  .archive-component-container {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: flex-start;
-    gap: variables.$base-gap;
-    padding: 1rem;
-    margin: 0 8vw;
-    width: calc(100% - 16vw);
-    background-color: variables.$color-background-08;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-color: variables.$color-primary variables.$color-background;
-  }
+.archive-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(9.5rem, 40%), 1fr));
+  gap: clamp(0.75rem, 1.5vw, 1.25rem);
+}
 
-  a {
-    text-decoration: none;
-    padding: 10px;
-    flex-shrink: 0;
-  }
+a {
+  aspect-ratio: 1;
+  text-decoration: none;
 
-  app-archive-selection-button {
-    margin: 10px;
+  &:focus-visible {
+    outline-offset: 3px;
   }
 }
 
-@media (orientation: portrait) {
-  .archive-component {
-    .archive-component-container {
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-start;
-      overflow-x: hidden;
-      overflow-y: auto;
-      max-height: calc(100vh - 4rem);
-    }
+// Short, wide screens (a phone on its side) fit more rows with flatter tiles.
+@media (max-height: 480px) {
+  a {
+    aspect-ratio: 4 / 3;
   }
 }

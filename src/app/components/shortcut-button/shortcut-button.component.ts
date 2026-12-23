@@ -1,26 +1,22 @@
-import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
-
-import { Router } from '@angular/router';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+} from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-shortcut-button',
-  standalone: true,
-  imports: [],
+  imports: [RouterLink],
   templateUrl: './shortcut-button.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./shortcut-button.component.scss'],
+  styleUrl: './shortcut-button.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ShortcutButtonComponent {
-  @Input() image: string = 'project-folder-icon';
-  @Input() text: string = '';
-  @Input() src: string = '';
-  @Input() noReroute: boolean = false; // Add this
+  readonly image = input('project-folder-icon');
+  readonly text = input('');
+  readonly src = input('');
 
-  constructor(private router: Router) {}
-
-  handleClick() {
-    if (!this.noReroute && this.src) {
-      this.router.navigate([this.src]);
-    }
-  }
+  readonly iconUrl = computed(() => `url("icons/${this.image()}.png")`);
 }

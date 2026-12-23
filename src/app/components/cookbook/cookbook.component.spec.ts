@@ -41,8 +41,8 @@ describe('CookbookComponent', () => {
     environment.cookbookCsvUrl = '';
     fixture.detectChanges();
     expect(sheets.fetchBooksFromSheet).not.toHaveBeenCalled();
-    expect(component.recipes).toEqual([]);
-    expect(component.filtered).toEqual([]);
+    expect(component.recipes()).toEqual([]);
+    expect(component.filtered()).toEqual([]);
   });
 
   it('should load recipes when csv url is configured', fakeAsync(() => {
@@ -58,15 +58,15 @@ describe('CookbookComponent', () => {
     expect(sheets.fetchBooksFromSheet).toHaveBeenCalledWith(
       environment.cookbookCsvUrl
     );
-    expect(component.recipes.length).toBe(1);
-    expect(component.recipes[0].title).toBe('Tomato Soup');
-    expect(component.recipes[0].rating).toBe(3);
-    expect(component.recipes[0].categories).toEqual(['Soup', 'Dinner']);
-    expect(component.filtered.length).toBe(1);
+    expect(component.recipes().length).toBe(1);
+    expect(component.recipes()[0].title).toBe('Tomato Soup');
+    expect(component.recipes()[0].rating).toBe(3);
+    expect(component.recipes()[0].categories).toEqual(['Soup', 'Dinner']);
+    expect(component.filtered().length).toBe(1);
   }));
 
   it('should filter recipes by query', () => {
-    component.recipes = [
+    component.recipes.set([
       {
         title: 'Apple Pie',
         instructions: 'Bake',
@@ -81,18 +81,42 @@ describe('CookbookComponent', () => {
         categories: ['Soup', 'Dinner'],
         rating: 4,
       },
-    ];
-    component.applyFilter();
-    expect(component.filtered.length).toBe(2);
+    ]);
+    expect(component.filtered().length).toBe(2);
 
-    component.query = 'pie';
-    component.applyFilter();
-    expect(component.filtered.length).toBe(1);
-    expect(component.filtered[0].title).toBe('Apple Pie');
+    component.query.set('pie');
+    expect(component.filtered().length).toBe(1);
+    expect(component.filtered()[0].title).toBe('Apple Pie');
 
-    component.query = 'dinner';
-    component.applyFilter();
-    expect(component.filtered.length).toBe(1);
-    expect(component.filtered[0].title).toBe('Tomato Soup');
+    component.query.set('dinner');
+    expect(component.filtered().length).toBe(1);
+    expect(component.filtered()[0].title).toBe('Tomato Soup');
+  });
+
+  it('steps through descending, ascending and default order', () => {
+    component.recipes.set([
+      { title: 'Bread', rating: 3 },
+      { title: 'Cake', rating: 5 },
+      { title: 'Dip', rating: 1 },
+    ]);
+    const titles = () => component.filtered().map((r) => r.title);
+
+    component.toggleSort('rating');
+    expect(titles()).toEqual(['Cake', 'Bread', 'Dip']);
+    expect(component.ariaSort('rating')).toBe('descending');
+    component.toggleSort('rating');
+    expect(titles()).toEqual(['Dip', 'Bread', 'Cake']);
+    component.toggleSort('rating');
+    expect(titles()).toEqual(['Bread', 'Cake', 'Dip']);
+    expect(component.ariaSort('rating')).toBeNull();
+  });
+
+  it('treats a single digit as a rating search', () => {
+    component.recipes.set([
+      { title: 'Five spice', rating: 2 },
+      { title: 'Cake', rating: 5 },
+    ]);
+    component.query.set('5');
+    expect(component.filtered().map((r) => r.title)).toEqual(['Cake']);
   });
 });

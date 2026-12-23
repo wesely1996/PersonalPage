@@ -1,10 +1,18 @@
 
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { GoogleSheetsService } from '../../services/google-sheets/google-sheets-service.service';
 import { SearchInputComponent } from '../common/search-input/search-input.component';
 import { TerminalDialogComponent } from '../terminal-dialog/terminal-dialog.component';
 import { environment } from '../../../environments/environment';
 import { parseDelimitedList } from '../../helpers/parse-delimited-list';
+import { LoadingGateComponent } from '../common/loading-gate/loading-gate.component';
 
 type RecipeRow = {
   id?: string;
@@ -16,78 +24,98 @@ type RecipeRow = {
 };
 
 type SortKey = 'title' | 'categories' | 'rating';
-type SortDirection = 'asc' | 'desc' | null;
+type SortDirection = 'asc' | 'desc';
+
+interface Sort {
+  readonly key: SortKey;
+  readonly direction: SortDirection;
+}
 
 @Component({
   selector: 'app-cookbook',
-  standalone: true,
-  imports: [SearchInputComponent, TerminalDialogComponent],
+  imports: [LoadingGateComponent, SearchInputComponent, TerminalDialogComponent],
   templateUrl: './cookbook.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './cookbook.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class CookbookComponent {
-  recipes: RecipeRow[] = [];
-  filtered: RecipeRow[] = [];
-  selected: RecipeRow | null = null;
-  query = '';
-  sortKey: SortKey | null = null;
-  sortDirection: SortDirection = null;
+export class CookbookComponent implements OnInit {
+  readonly columns: readonly { key: SortKey; label: string }[] = [
+    { key: 'title', label: 'Title' },
+    { key: 'categories', label: 'Category' },
+    { key: 'rating', label: 'Rating' },
+  ];
 
-  constructor(private sheets: GoogleSheetsService) {}
+  readonly recipes = signal<readonly RecipeRow[]>([]);
+  readonly status = signal<'loading' | 'ready' | 'error'>('loading');
+  readonly query = signal('');
+  readonly sort = signal<Sort | null>(null);
+  readonly selected = signal<RecipeRow | null>(null);
+
+  readonly filtered = computed(() =>
+    this.sorted(this.matching(this.recipes(), this.query()))
+  );
+
+  private readonly sheets = inject(GoogleSheetsService);
 
   ngOnInit() {
-    const url = environment.cookbookCsvUrl;
-    if (!url) return;
-    this.sheets
-      .fetchBooksFromSheet(url)
-      .then((rows) => {
-        this.recipes = Array.isArray(rows)
-          ? rows
-              .map((row) => this.toRecipe(row))
-              .filter((r) => !!r.title)
-              .sort((a, b) => a.title.localeCompare(b.title))
-          : [];
-        this.applyFilter();
-      })
-      .catch(() => {
-        this.recipes = [];
-        this.filtered = [];
-      });
+    void this.load();
   }
 
-  applyFilter(raw?: string) {
-    if (typeof raw === 'string') {
-      this.query = raw;
-    }
-    const q = (this.query ?? '').trim().toLowerCase();
-    if (!q) {
-      this.filtered = [...this.recipes];
-      this.applySort();
+  private async load() {
+    const url = environment.cookbookCsvUrl;
+    if (!url) {
+      this.status.set('ready');
       return;
     }
-    const numericQuery = Number(q);
-    const isRatingSearch =
-      !Number.isNaN(numericQuery) &&
-      numericQuery >= 1 &&
-      numericQuery <= 5 &&
-      /^\d$/.test(q);
-    if (isRatingSearch) {
-      const target = Math.round(numericQuery);
-      this.filtered = this.recipes.filter(
-        (r) => Math.round(r.rating) === target
+    try {
+      const rows = await this.sheets.fetchBooksFromSheet(url);
+      this.recipes.set(
+        rows
+          .map((row) => this.toRecipe(row))
+          .filter((r) => !!r.title)
+          .sort((a, b) => a.title.localeCompare(b.title))
       );
-      this.applySort();
-      return;
+      this.status.set('ready');
+    } catch {
+      this.status.set('error');
     }
-    this.filtered = this.recipes.filter((r) => {
-      const categories = r.categories?.join(', ') ?? '';
-      const haystack = `${r.title} ${r.ingredients ?? ''} ${
-        r.instructions ?? ''
-      } ${categories}`.toLowerCase();
-      return haystack.includes(q);
-    });
-    this.applySort();
+  }
+
+  private matching(
+    recipes: readonly RecipeRow[],
+    query: string
+  ): readonly RecipeRow[] {
+    const q = query.trim().toLowerCase();
+    if (!q) {
+      return recipes;
+    }
+    // A single digit from 1 to 5 searches by rating.
+    if (/^[1-5]$/.test(q)) {
+      return recipes.filter((r) => Math.round(r.rating) === Number(q));
+    }
+    return recipes.filter((r) =>
+      [r.title, r.ingredients, r.instructions, r.categories?.join(', ')]
+        .join(' ')
+        .toLowerCase()
+        .includes(q)
+    );
+  }
+
+  private sorted(recipes: readonly RecipeRow[]): readonly RecipeRow[] {
+    const sort = this.sort();
+    if (!sort) {
+      return recipes;
+    }
+    const direction = sort.direction === 'asc' ? 1 : -1;
+    const text = (r: RecipeRow) =>
+      sort.key === 'title' ? r.title : (r.categories ?? []).join(', ');
+    return [...recipes].sort(
+      (a, b) =>
+        direction *
+        (sort.key === 'rating'
+          ? a.rating - b.rating
+          : text(a).localeCompare(text(b)))
+    );
   }
 
   getStars(rating: number): boolean[] {
@@ -95,41 +123,27 @@ export class CookbookComponent {
     return Array.from({ length: 5 }, (_, i) => i < safe);
   }
 
-  openRecipe(r: RecipeRow) {
-    this.selected = r;
-  }
-
-  closeDialog() {
-    this.selected = null;
-  }
-
+  // Each click steps through descending, ascending, then the default order.
   toggleSort(key: SortKey) {
-    if (this.sortKey !== key) {
-      this.sortKey = key;
-      this.sortDirection = 'desc';
-      this.applyFilter();
-      return;
-    }
-    if (this.sortDirection === 'desc') {
-      this.sortDirection = 'asc';
-      this.applyFilter();
-      return;
-    }
-    if (this.sortDirection === 'asc') {
-      this.sortKey = null;
-      this.sortDirection = null;
-      this.applyFilter();
-      return;
-    }
-    this.sortDirection = 'desc';
-    this.applyFilter();
+    this.sort.update((sort) => {
+      if (sort?.key !== key) {
+        return { key, direction: 'desc' };
+      }
+      return sort.direction === 'desc' ? { key, direction: 'asc' } : null;
+    });
   }
 
-  getSortIndicator(key: SortKey): 'asc' | 'desc' | 'none' {
-    if (this.sortKey !== key || !this.sortDirection) {
-      return 'none';
+  ariaSort(key: SortKey): 'ascending' | 'descending' | null {
+    const sort = this.sort();
+    if (sort?.key !== key) {
+      return null;
     }
-    return this.sortDirection;
+    return sort.direction === 'asc' ? 'ascending' : 'descending';
+  }
+
+  sortArrow(key: SortKey): string {
+    const order = this.ariaSort(key);
+    return order ? (order === 'ascending' ? '\u25B2' : '\u25BC') : '';
   }
 
   private toRecipe(row: any): RecipeRow {
@@ -150,24 +164,4 @@ export class CookbookComponent {
       rating,
     };
   }
-
-  private applySort() {
-    if (!this.sortKey || !this.sortDirection) return;
-    const direction = this.sortDirection === 'asc' ? 1 : -1;
-    this.filtered = [...this.filtered].sort((a, b) => {
-      if (this.sortKey === 'rating') {
-        return (a.rating - b.rating) * direction;
-      }
-      const left =
-        this.sortKey === 'title'
-          ? a.title
-          : (a.categories ?? []).join(', ');
-      const right =
-        this.sortKey === 'title'
-          ? b.title
-          : (b.categories ?? []).join(', ');
-      return left.localeCompare(right) * direction;
-    });
-  }
-
 }

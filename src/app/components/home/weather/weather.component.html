@@ -1,29 +1,28 @@
-@if(weatherData){
-<div class="weather-container">
-  <div class="weather-info">
-    <div class="weather-title">
-      <img
-        class="weather-icon"
-        [src]="weatherData.current.condition.icon"
-        alt=""
-      />
-      <div>
-        {{ weatherData.location.name }}<br />{{ weatherData.current.temp_c }}°C
-      </div>
-    </div>
-    <div class="weather-info-text">
-      Real feel: {{ weatherData.current.feelslike_c }}°C
-    </div>
-    <div class="weather-info-text">
-      Wind speed: {{ weatherData.current.wind_kph }}km/h
-    </div>
-    <div class="weather-info-text">
-      Humidity: {{ weatherData.current.humidity }}%
-    </div>
-
-    <div class="weather-info-side-text">
-      Updated: {{ weatherData.current.last_updated }}
+<section class="pane">
+  <h2 class="pane-title">Weather</h2>
+  @if (weather(); as data) {
+  <div class="now">
+    <img
+      class="weather-icon"
+      [src]="data.current.condition.icon"
+      [alt]="data.current.condition.text ?? ''"
+      width="64"
+      height="64"
+    />
+    <div>
+      <div class="temp">{{ data.current.temp_c }}°C</div>
+      <div class="place">{{ data.location.name }}</div>
     </div>
   </div>
-</div>
-}
+  <dl>
+    <div><dt>Real feel</dt><dd>{{ data.current.feelslike_c }}°C</dd></div>
+    <div><dt>Wind</dt><dd>{{ data.current.wind_kph }} km/h</dd></div>
+    <div><dt>Humidity</dt><dd>{{ data.current.humidity }}%</dd></div>
+  </dl>
+  <p class="updated">Updated {{ data.current.last_updated }}</p>
+  } @else if (failed()) {
+  <p class="state">Weather is unavailable right now.</p>
+  } @else {
+  <p class="state">Reading sensors...</p>
+  }
+</section>

@@ -4,10 +4,9 @@ import { MatrixBackgroundComponent } from './matrix-background/matrix-background
 
 @Component({
   selector: 'app-background',
-  standalone: true,
   templateUrl: './background.component.html',
   imports: [CommonModule, MatrixBackgroundComponent],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./background.component.scss'],
 })
 export class BackgroundComponent implements OnChanges {

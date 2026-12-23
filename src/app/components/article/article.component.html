@@ -1,6 +1,9 @@
-<div
-  class="article-content"
-  [innerHTML]="content"
-  width="100%"
-  height="100%"
-></div>
+<app-loading-gate label="article" [pending]="!html() && !error()">
+  @if (error()) {
+  <p class="article-error">
+    This article could not be loaded. Check your connection and open it again.
+  </p>
+  } @else {
+  <div class="article-content" [innerHTML]="html()"></div>
+  }
+</app-loading-gate>

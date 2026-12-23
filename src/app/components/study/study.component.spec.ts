@@ -59,15 +59,18 @@ describe('StudyComponent', () => {
   it('opens a module in the terminal dialog and closes it', () => {
     fixture.nativeElement.querySelectorAll('.module')[1].click();
     fixture.detectChanges();
-    expect(component.selected?.slug).toBe('two');
+    expect(component.selected()?.slug).toBe('two');
     expect(fixture.nativeElement.querySelector('app-terminal-dialog')).toBeTruthy();
 
-    component.close();
+    fixture.nativeElement.querySelector('.close-btn').click();
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('app-terminal-dialog')).toBeNull();
   });
 
-  it('moves focus between modules with the arrow keys', () => {
+  it('moves focus between modules with the arrow keys', async () => {
+    // Hidden content cannot take focus until the loading gate opens.
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    fixture.detectChanges();
     const buttons: HTMLButtonElement[] = Array.from(
       fixture.nativeElement.querySelectorAll('.module')
     );

@@ -1,23 +1,22 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
 
+import { PdfViewerComponent } from '../pdf-viewer/pdf-viewer.component';
 import { CodexComponent } from './codex.component';
 
 describe('CodexComponent', () => {
-  let component: CodexComponent;
-  let fixture: ComponentFixture<CodexComponent>;
-
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [CodexComponent]
-    })
-    .compileComponents();
-
-    fixture = TestBed.createComponent(CodexComponent);
-    component = fixture.componentInstance;
+  it('starts the reveal once the CV has loaded', () => {
+    TestBed.overrideComponent(CodexComponent, {
+      remove: { imports: [PdfViewerComponent] },
+      add: { schemas: [CUSTOM_ELEMENTS_SCHEMA] },
+    });
+    const fixture = TestBed.createComponent(CodexComponent);
     fixture.detectChanges();
-  });
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.querySelectorAll('.reveal-box').length).toBe(0);
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+    el.querySelector('app-pdf-viewer')!.dispatchEvent(new Event('settled'));
+    fixture.detectChanges();
+    expect(el.querySelectorAll('.reveal-box').length).toBe(100);
   });
 });

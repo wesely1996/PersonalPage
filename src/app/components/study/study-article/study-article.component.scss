@@ -4,10 +4,10 @@
 // below is scoped under .study-reader.
 
 $green: variables.$color-primary;
-$dim: #0f7a2a;
-$panel: #062b0f;
-$ink: #d8ffd8;
-$muted: #7fbf8f;
+$dim: variables.$color-dim;
+$panel: variables.$color-panel;
+$ink: variables.$color-ink;
+$muted: variables.$color-muted;
 $amber: #ffb000;
 $red: #ff4d4d;
 $cyan: #39e6ff;
@@ -89,6 +89,7 @@ app-study-article {
 
   // ---- Scroll area ----------------------------------------------------------
   .study-scroll {
+    position: relative; // The loader fills this box
     grid-row: 1;
     grid-column: 2;
     overflow-y: auto;
@@ -113,9 +114,8 @@ app-study-article {
 
     h1 {
       margin: 0.5rem 0 1rem;
-      font-size: clamp(1.6rem, 3.6vw, 2.6rem);
+      font-size: clamp(2rem, 4.5vw, 3.25rem);
       line-height: 1.15;
-      letter-spacing: -0.02em;
       color: $green;
       text-shadow: 0 0 14px rgba(0, 255, 0, 0.35);
     }
@@ -239,7 +239,7 @@ app-study-article {
       margin: 3.25rem 0 1.1rem;
       padding-bottom: 0.4rem;
       border-bottom: 1px solid $dim;
-      font-size: 1.55rem;
+      font-size: 2rem;
       text-shadow: 0 0 10px rgba(0, 255, 0, 0.3);
 
       &::before {
@@ -250,7 +250,7 @@ app-study-article {
 
     h3 {
       margin: 2.25rem 0 0.75rem;
-      font-size: 1.15rem;
+      font-size: 1.5rem;
 
       &::before {
         content: "### ";
@@ -472,7 +472,8 @@ app-study-article {
 
   .status-toc {
     display: none;
-    padding: 0.1rem 0.6rem;
+    min-height: 2.75rem;
+    padding: 0 0.75rem;
     border: 1px solid $green;
     background: transparent;
     color: $green;
@@ -514,7 +515,7 @@ app-study-article {
       z-index: 2;
       top: 0;
       left: 0;
-      bottom: 2.2rem;
+      bottom: 0;
       width: min(20rem, 85%);
       border-right: 1px solid $green;
       background: #000;
@@ -542,7 +543,7 @@ app-study-article {
       font-size: 0.92rem;
 
       h2 {
-        font-size: 1.3rem;
+        font-size: 1.75rem;
       }
     }
   }
@@ -551,11 +552,5 @@ app-study-article {
 @keyframes study-blink {
   50% {
     opacity: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .study-reader .study-cursor {
-    animation: none;
   }
 }

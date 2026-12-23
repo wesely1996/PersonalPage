@@ -1,27 +1,35 @@
-import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
-import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
+import { DomSanitizer } from '@angular/platform-browser';
+import { LoadingGateComponent } from '../common/loading-gate/loading-gate.component';
 
 @Component({
   selector: 'app-web-browser',
-  standalone: true,
-  imports: [],
+  imports: [LoadingGateComponent],
   templateUrl: './web-browser.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './web-browser.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WebBrowserComponent {
-  @Input()
-  address: string = 'https://github.com/wesely1996';
+  readonly address = input('https://github.com/wesely1996');
+  readonly loaded = signal(false);
+  readonly safeUrl = computed(() =>
+    this.sanitizer.bypassSecurityTrustResourceUrl(this.address())
+  );
 
-  safeUrl: SafeResourceUrl = '';
+  private readonly sanitizer = inject(DomSanitizer);
 
-  constructor(private sanitizer: DomSanitizer) {}
-
-  loadUrl(url: string) {
-    this.safeUrl = this.sanitizer.bypassSecurityTrustResourceUrl(url);
-  }
-
-  ngOnInit() {
-    this.loadUrl(this.address);
+  onLoad(frame: HTMLIFrameElement) {
+    // Browsers also report the blank document a frame starts with. A page from
+    // another site has no readable document, so it never matches.
+    if (frame.contentDocument?.URL !== 'about:blank') {
+      this.loaded.set(true);
+    }
   }
 }
