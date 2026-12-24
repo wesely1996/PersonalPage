@@ -7,4 +7,10 @@
 <main #main>
   <router-outlet (activate)="main.scrollTop = 0" />
 </main>
+@if (updateReady()) {
+<app-update-prompt
+  (reload)="reload()"
+  (dismissed)="updateReady.set(false)"
+></app-update-prompt>
+}
 }
